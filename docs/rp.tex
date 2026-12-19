@@ -1,0 +1,158 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[export]{adjustbox}
+\usepackage{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{amsthm}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=ynt,
+  giveninits=true,
+  maxbibnames=99,
+  doi=true,
+  url=true,
+  eprint=true,
+  isbn=false
+]{biblatex}
+
+\addbibresource{../docs/bibliography/references.bib}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\usepackage{minted}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% Define absolute value command
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% Define partial derivative command
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+
+% Define norm command
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+% Define background color for the code block
+\definecolor{backgroundColor}{rgb}{0.95, 0.95, 0.95}
+
+% Preserve the Madrid/HUST visual language of the existing proposal template.
+\definecolor{SfmBlue}{RGB}{35,92,148}
+\definecolor{SfmGreen}{RGB}{50,135,83}
+\definecolor{SfmOrange}{RGB}{215,120,35}
+\definecolor{SfmRed}{RGB}{185,55,55}
+\definecolor{SfmPurple}{RGB}{115,75,150}
+\definecolor{SfmGray}{RGB}{90,95,100}
+\definecolor{SpaceDark}{RGB}{14,22,36}
+
+\tikzset{
+    stage/.style={rectangle,rounded corners=2pt,draw=SfmBlue,thick,fill=SfmBlue!8,
+                  align=center,minimum height=6mm,inner sep=3pt},
+    action/.style={rectangle,rounded corners=2pt,draw=SfmGreen,thick,fill=SfmGreen!8,
+                   align=center,minimum height=6mm,inner sep=3pt},
+    warning/.style={rectangle,rounded corners=2pt,draw=SfmOrange,thick,fill=SfmOrange!10,
+                    align=center,minimum height=6mm,inner sep=3pt},
+    stop/.style={rectangle,rounded corners=2pt,draw=SfmRed,thick,fill=SfmRed!8,
+                 align=center,minimum height=6mm,inner sep=3pt},
+    proposed/.style={rectangle,rounded corners=2pt,draw=SfmPurple,thick,fill=SfmPurple!8,
+                     align=center,minimum height=6mm,inner sep=3pt},
+    treebox/.style={rectangle,rounded corners=2pt,draw=SfmGray!75,semithick,fill=white,
+                    align=left,minimum height=6mm,inner sep=3pt},
+    flow/.style={-{Latex[length=2.0mm]},thick,draw=SfmGray},
+    softflow/.style={-{Latex[length=1.7mm]},semithick,draw=SfmGray!70}
+}
+
+% minted settings
+\setminted{
+    bgcolor=backgroundColor,
+    linenos,
+    frame=lines,
+    framesep=5pt,
+    fontsize=\small
+}
+
+% Geometry settings
+\geometry{
+    a4paper,
+    top=1.8cm,
+    bottom=2.3cm,
+    left=1.8cm,
+    right=1.8cm
+}
+
+% Section for formatting
+\titleformat{\section}{\bfseries\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize}{\thesubsubsection}{1em}{}
+
+% Hyperlink settings
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={Chap5 Notes},
+    pdfauthor={},
+    pdfcreator={LaTeX}
+}
+
+% Prevent automatic page breaks after minted blocks
+\setlength{\parskip}{0pt}  % No paragraph skip after the block
+\setlength{\parindent}{0pt} % No paragraph indent
+
+\begin{document}
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    {\LARGE \textbf{Hanoi University of Science and Technology}}\\[0.3cm]
+    {\Large School of Information and Communication Technology}\\[0.3cm]
+    \rule{\linewidth}{0.5pt}
+
+    \vspace{3cm}
+
+    % Logo (centered and smaller)
+    \includegraphics[width=12cm]{../docs/fig/soict.jpg}\\[2cm]
+
+    % Title
+    {\LARGE \textbf{IT4735E: IoT and Applications}}\\[0.3cm]
+    {\Large \textit{Smart Parking System}}\\[1.7cm]
+
+    % Student information block
+    \begin{center}
+    \Large
+    \textbf{Group 5:}\\[0.3cm]
+    Pham Duc Cuong - 20235904\\
+    Nguyen Tuan Duc - 20235916\\
+    Giang Thanh Binh - 20235898\\
+    Nguyen Duc Anh - 20235890\\[0.8cm]
+
+    \textbf{Supervisor:} PhD. Dang Tuan Linh
+    \end{center}
+
+    \vfill
+    {\large Hanoi, December 2026}
+\end{titlepage}
+
+\section*{Abstract}
+
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{}
+
+\clearpage
+\printbibliography[heading=bibintoc,title={References}]
+
+\end{document}

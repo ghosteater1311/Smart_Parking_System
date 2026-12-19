@@ -1,0 +1,9 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'rp.blg'
+[53] biber-darwin:342> INFO - === Sat Dec 19, 2026, 11:22:34
+[65] Biber.pm:421> INFO - Reading 'rp.bcf'
+[116] Biber.pm:1002> INFO - Found 0 citekeys in bib section 0
+[125] bbl.pm:676> INFO - Writing 'rp.bbl' with encoding 'UTF-8'
+[125] bbl.pm:779> INFO - Output to rp.bbl
+[125] Biber.pm:132> WARN - The file 'rp.bcf' does not contain any citations!
+[125] Biber.pm:134> INFO - WARNINGS: 1
