@@ -1,15 +1,15 @@
 [0] Config.pm:328> INFO - This is Biber 2.21
 [0] Config.pm:331> INFO - Logfile is 'rp.blg'
-[40] biber-darwin:342> INFO - === Sun Dec 20, 2026, 15:44:12
-[50] Biber.pm:421> INFO - Reading 'rp.bcf'
-[101] Biber.pm:1002> INFO - Found 14 citekeys in bib section 0
-[111] Biber.pm:4487> INFO - Processing section 0
-[116] Biber.pm:4678> INFO - Looking for bibtex file '../docs/bibliography/references.bib' for section 0
-[117] bibtex.pm:1713> INFO - LaTeX decoding ...
-[124] bibtex.pm:1519> INFO - Found BibTeX data source '../docs/bibliography/references.bib'
-[194] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[45] biber-darwin:342> INFO - === Sun Dec 20, 2026, 19:25:07
+[57] Biber.pm:421> INFO - Reading 'rp.bcf'
+[108] Biber.pm:1002> INFO - Found 12 citekeys in bib section 0
+[116] Biber.pm:4487> INFO - Processing section 0
+[122] Biber.pm:4678> INFO - Looking for bibtex file '../docs/bibliography/references.bib' for section 0
+[123] bibtex.pm:1713> INFO - LaTeX decoding ...
+[130] bibtex.pm:1519> INFO - Found BibTeX data source '../docs/bibliography/references.bib'
 [194] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[194] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
 [194] Biber.pm:4307> INFO - Sorting list 'ynt/global//global/global/global' of type 'entry' with template 'ynt' and locale 'en-US'
 [194] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
-[205] bbl.pm:676> INFO - Writing 'rp.bbl' with encoding 'UTF-8'
-[209] bbl.pm:779> INFO - Output to rp.bbl
+[207] bbl.pm:676> INFO - Writing 'rp.bbl' with encoding 'UTF-8'
+[211] bbl.pm:779> INFO - Output to rp.bbl

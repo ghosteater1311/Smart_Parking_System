@@ -1,34 +1,37 @@
 \contentsline {section}{Abstract}{1}{Doc-Start}%
 \contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
 \contentsline {section}{\numberline {2}System Architecture and Hardware}{4}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Requirements and design targets}{4}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Node roles and sender/receiver behaviour}{4}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Concurrency and process structure}{4}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Hardware and physical arrangement}{5}{subsection.2.4}%
-\contentsline {subsection}{\numberline {2.5}Design alternatives and cost}{7}{subsection.2.5}%
-\contentsline {subsection}{\numberline {2.6}Operating parameters}{7}{subsection.2.6}%
-\contentsline {section}{\numberline {3}Vision Pipeline}{8}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Frame acquisition and reconnection}{8}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Perspective correction and its assumptions}{8}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}Common detector output}{9}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Reference-image comparison}{10}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}YOLO11n object detector}{10}{subsection.3.5}%
-\contentsline {subsection}{\numberline {3.6}Custom training data and model}{11}{subsection.3.6}%
-\contentsline {section}{\numberline {4}State, Communication and Persistence}{12}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Debouncing and alerts}{12}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Outage handling, timers and stay lifecycle}{12}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Session database and duration arithmetic}{13}{subsection.4.3}%
+\contentsline {subsection}{\numberline {2.1}Requirements and verification criteria}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Node roles and sender/receiver behaviour}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Concurrent data paths}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Hardware and physical arrangement}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Design alternatives and related work}{6}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Operating parameters}{8}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Vision Pipeline}{10}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Frame acquisition and reconnection}{10}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Perspective correction and its assumptions}{10}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Common detector output}{11}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Reference-image comparison}{11}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}YOLO11n object detector}{12}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Training data and model}{12}{subsection.3.6}%
+\contentsline {section}{\numberline {4}State, Communication and Persistence}{13}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Debouncing and alerts}{13}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Outage handling, timers and stay lifecycle}{13}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Session database and duration arithmetic}{14}{subsection.4.3}%
 \contentsline {subsection}{\numberline {4.4}MQTT topic contract and firmware behaviour}{14}{subsection.4.4}%
 \contentsline {subsection}{\numberline {4.5}Security and deployment exposure}{15}{subsection.4.5}%
 \contentsline {subsection}{\numberline {4.6}Dashboard}{15}{subsection.4.6}%
-\contentsline {section}{\numberline {5}Evaluation}{17}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Scope and method}{17}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Automated tests}{17}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Detector validation and temporal leakage}{18}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Reference versus YOLO behaviour on collected frames}{19}{subsection.5.4}%
+\contentsline {section}{\numberline {5}Evaluation}{16}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Scope and evidence}{16}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Automated tests}{16}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Detector validation and temporal leakage}{17}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Reference versus YOLO behaviour on collected frames}{18}{subsection.5.4}%
 \contentsline {subsection}{\numberline {5.5}Processing throughput}{20}{subsection.5.5}%
-\contentsline {subsection}{\numberline {5.6}Hardware validation gap}{21}{subsection.5.6}%
-\contentsline {subsection}{\numberline {5.7}Replay integration check}{21}{subsection.5.7}%
-\contentsline {section}{\numberline {6}Discussion and Limitations}{22}{section.6}%
+\contentsline {subsection}{\numberline {5.6}Messaging round trip}{21}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}Database and migration check}{21}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}Rectification accuracy and height parallax}{21}{subsection.5.8}%
+\contentsline {subsection}{\numberline {5.9}Integration replay}{22}{subsection.5.9}%
+\contentsline {subsection}{\numberline {5.10}Hardware validation gap}{22}{subsection.5.10}%
+\contentsline {section}{\numberline {6}Discussion and Limitations}{23}{section.6}%
 \contentsline {section}{\numberline {7}Conclusion}{24}{section.7}%
 \contentsline {section}{References}{25}{section.7}%

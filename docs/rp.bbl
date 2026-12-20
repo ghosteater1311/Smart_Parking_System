@@ -125,6 +125,59 @@
       \verb https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
       \endverb
     \endentry
+    \entry{pklot2015}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=9e81777bd74ee87f0a35f63bfc05963a}{%
+           family={Almeida},
+           familyi={A\bibinitperiod},
+           given={Paulo\bibnamedelimb R.\bibnamedelimi L.},
+           giveni={P\bibinitperiod\bibinitdelim R\bibinitperiod\bibinitdelim L\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+        {{hash=2b35fe3e277d743ec06f7e607c0efc86}{%
+           family={Oliveira},
+           familyi={O\bibinitperiod},
+           given={Luiz\bibnamedelima S.},
+           giveni={L\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=360cb1e1253c139c994d37caacddbd9d}{%
+           family={Britto},
+           familyi={B\bibinitperiod},
+           given={Alceu\bibnamedelima S.},
+           giveni={A\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=a532c62aad67771a95d8a941b874e762}{%
+           family={Silva},
+           familyi={S\bibinitperiod},
+           given={Eunelson\bibnamedelima J.},
+           giveni={E\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=df4244b2633c5e67096c7492ea15582b}{%
+           family={Koerich},
+           familyi={K\bibinitperiod},
+           given={Alessandro\bibnamedelima L.},
+           giveni={A\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{886b51b1d7f1e8f99a41bf8ebea4c982}
+      \strng{fullhash}{f3129358418fa42f0432d1385e4f6d8f}
+      \strng{fullhashraw}{f3129358418fa42f0432d1385e4f6d8f}
+      \strng{bibnamehash}{f3129358418fa42f0432d1385e4f6d8f}
+      \strng{authorbibnamehash}{f3129358418fa42f0432d1385e4f6d8f}
+      \strng{authornamehash}{886b51b1d7f1e8f99a41bf8ebea4c982}
+      \strng{authorfullhash}{f3129358418fa42f0432d1385e4f6d8f}
+      \strng{authorfullhashraw}{f3129358418fa42f0432d1385e4f6d8f}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Expert Systems with Applications}
+      \field{number}{11}
+      \field{title}{{PKLot} -- A robust dataset for parking lot classification}
+      \field{volume}{42}
+      \field{year}{2015}
+      \field{pages}{4937\bibrangedash 4949}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1016/j.eswa.2015.02.009
+      \endverb
+    \endentry
     \entry{redmon2016yolo}{inproceedings}{}{}
       \name{author}{4}{}{%
         {{hash=99bced2e56a5253f3fe98a5f04e6d9b2}{%
@@ -167,6 +220,61 @@
       \range{pages}{10}
       \verb{doi}
       \verb 10.1109/CVPR.2016.91
+      \endverb
+    \endentry
+    \entry{cnrpark2017}{article}{}{}
+      \name{author}{6}{}{%
+        {{hash=807f560bec417f77410906131bca785a}{%
+           family={Amato},
+           familyi={A\bibinitperiod},
+           given={Giuseppe},
+           giveni={G\bibinitperiod}}}%
+        {{hash=9747fbb9dfbfead3de31a1045446c4db}{%
+           family={Carrara},
+           familyi={C\bibinitperiod},
+           given={Fabio},
+           giveni={F\bibinitperiod}}}%
+        {{hash=63d738886b95169de23b6c03fb9dfff3}{%
+           family={Falchi},
+           familyi={F\bibinitperiod},
+           given={Fabrizio},
+           giveni={F\bibinitperiod}}}%
+        {{hash=0c72b5975c30be401b9855d379695b6e}{%
+           family={Gennaro},
+           familyi={G\bibinitperiod},
+           given={Claudio},
+           giveni={C\bibinitperiod}}}%
+        {{hash=ae31182d6e3b5f2ca3f7ad0b2b095e2f}{%
+           family={Meghini},
+           familyi={M\bibinitperiod},
+           given={Carlo},
+           giveni={C\bibinitperiod}}}%
+        {{hash=feea1f7b45cb3aac50f01c9756cc6160}{%
+           family={Vairo},
+           familyi={V\bibinitperiod},
+           given={Claudio},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{ee9bd65a79cab169dfbad7b07c58a700}
+      \strng{fullhash}{e998023dd5ac5ed507ad0b855f28af0d}
+      \strng{fullhashraw}{e998023dd5ac5ed507ad0b855f28af0d}
+      \strng{bibnamehash}{e998023dd5ac5ed507ad0b855f28af0d}
+      \strng{authorbibnamehash}{e998023dd5ac5ed507ad0b855f28af0d}
+      \strng{authornamehash}{ee9bd65a79cab169dfbad7b07c58a700}
+      \strng{authorfullhash}{e998023dd5ac5ed507ad0b855f28af0d}
+      \strng{authorfullhashraw}{e998023dd5ac5ed507ad0b855f28af0d}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Expert Systems with Applications}
+      \field{title}{Deep learning for decentralized parking lot occupancy detection}
+      \field{volume}{72}
+      \field{year}{2017}
+      \field{pages}{327\bibrangedash 334}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1016/j.eswa.2016.10.055
       \endverb
     \endentry
     \entry{diazogas2020survey}{article}{}{}
@@ -296,102 +404,6 @@
       \verb 10.1016/j.measen.2024.101409
       \endverb
     \endentry
-    \entry{alembic_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=caae4779decff7b0f79121b219159d3b}{%
-           family={Bayer},
-           familyi={B\bibinitperiod},
-           given={Michael},
-           giveni={M\bibinitperiod}}}%
-      }
-      \strng{namehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{fullhash}{caae4779decff7b0f79121b219159d3b}
-      \strng{fullhashraw}{caae4779decff7b0f79121b219159d3b}
-      \strng{bibnamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorbibnamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authornamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorfullhash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorfullhashraw}{caae4779decff7b0f79121b219159d3b}
-      \field{extraname}{1}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{{Alembic} Documentation}
-      \field{urlday}{20}
-      \field{urlmonth}{12}
-      \field{urlyear}{2026}
-      \field{urldateera}{ce}
-      \verb{urlraw}
-      \verb https://alembic.sqlalchemy.org/
-      \endverb
-      \verb{url}
-      \verb https://alembic.sqlalchemy.org/
-      \endverb
-    \endentry
-    \entry{sqlalchemy20}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=caae4779decff7b0f79121b219159d3b}{%
-           family={Bayer},
-           familyi={B\bibinitperiod},
-           given={Michael},
-           giveni={M\bibinitperiod}}}%
-      }
-      \strng{namehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{fullhash}{caae4779decff7b0f79121b219159d3b}
-      \strng{fullhashraw}{caae4779decff7b0f79121b219159d3b}
-      \strng{bibnamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorbibnamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authornamehash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorfullhash}{caae4779decff7b0f79121b219159d3b}
-      \strng{authorfullhashraw}{caae4779decff7b0f79121b219159d3b}
-      \field{extraname}{2}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{{SQLAlchemy} 2.0 Documentation}
-      \field{urlday}{20}
-      \field{urlmonth}{12}
-      \field{urlyear}{2026}
-      \field{urldateera}{ce}
-      \verb{urlraw}
-      \verb https://docs.sqlalchemy.org/en/20/
-      \endverb
-      \verb{url}
-      \verb https://docs.sqlalchemy.org/en/20/
-      \endverb
-    \endentry
-    \entry{paho_mqtt}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=ba965a2360c8acdc8182fb5f00ea04f0}{%
-           family={{Eclipse Foundation}},
-           familyi={E\bibinitperiod}}}%
-      }
-      \strng{namehash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{fullhash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{fullhashraw}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{bibnamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{authorbibnamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{authornamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{authorfullhash}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \strng{authorfullhashraw}{ba965a2360c8acdc8182fb5f00ea04f0}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{Eclipse {Paho} {MQTT} {Python} Client Documentation}
-      \field{urlday}{20}
-      \field{urlmonth}{12}
-      \field{urlyear}{2026}
-      \field{urldateera}{ce}
-      \verb{urlraw}
-      \verb https://eclipse.dev/paho/files/paho.mqtt.python/html/index.html
-      \endverb
-      \verb{url}
-      \verb https://eclipse.dev/paho/files/paho.mqtt.python/html/index.html
-      \endverb
-    \endentry
     \entry{espressif_esp32s3}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=66589871a3c3f27bcbf3891133af42b1}{%
@@ -450,36 +462,6 @@
       \endverb
       \verb{url}
       \verb https://www.hivemq.com/mqtt/public-mqtt-broker/
-      \endverb
-    \endentry
-    \entry{postgresql_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=36423acfb135ffe286ea438eafcb0bc6}{%
-           family={{PostgreSQL Global Development Group}},
-           familyi={P\bibinitperiod}}}%
-      }
-      \strng{namehash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{fullhash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{fullhashraw}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{bibnamehash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{authorbibnamehash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{authornamehash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{authorfullhash}{36423acfb135ffe286ea438eafcb0bc6}
-      \strng{authorfullhashraw}{36423acfb135ffe286ea438eafcb0bc6}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{{PostgreSQL} Documentation}
-      \field{urlday}{20}
-      \field{urlmonth}{12}
-      \field{urlyear}{2026}
-      \field{urldateera}{ce}
-      \verb{urlraw}
-      \verb https://www.postgresql.org/docs/
-      \endverb
-      \verb{url}
-      \verb https://www.postgresql.org/docs/
       \endverb
     \endentry
     \entry{flask_docs}{misc}{}{}

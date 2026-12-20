@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.29)  20 DEC 2026 16:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.29)  20 DEC 2026 19:25
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -1007,7 +1007,7 @@ Package hyperref Info: Link coloring ON on input line 112.
 \@outlinefile=\write6
 \openout6 = `rp.out'.
 
-<../docs/fig/soict.jpg, id=142, 1027.84pt x 417.56pt>
+<../docs/fig/soict.jpg, id=154, 1027.84pt x 417.56pt>
 File: ../docs/fig/soict.jpg Graphic file (type jpg)
 <use ../docs/fig/soict.jpg>
 Package pdftex.def Info: ../docs/fig/soict.jpg  used on input line 124.
@@ -1015,100 +1015,105 @@ Package pdftex.def Info: ../docs/fig/soict.jpg  used on input line 124.
  [1
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map} <../docs/fig/soict.jpg>]
+LaTeX Font Info:    Trying to load font information for U+msa on input line 151.
+ (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 151.
+ (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.153 \newpage
-               [1] (./rp.toc
-LaTeX Font Info:    Trying to load font information for U+msa on input line 4.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 4.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-))
+               [1] (./rp.toc)
 \tf@toc=\write7
 \openout7 = `rp.toc'.
 
- [2] [3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [4]
-<fig_markers.png, id=221, 1660.2025pt x 2347.77126pt>
+ [2] [3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [4] [5]
+<fig_markers.png, id=236, 1660.2025pt x 2347.77126pt>
 File: fig_markers.png Graphic file (type png)
 <use fig_markers.png>
-Package pdftex.def Info: fig_markers.png  used on input line 300.
+Package pdftex.def Info: fig_markers.png  used on input line 325.
 (pdftex.def)             Requested size: 198.02809pt x 280.03667pt.
- [5] [6 <./fig_markers.png (PNG copy)>]
-Underfull \hbox (badness 10000) in paragraph at lines 321--321
+
+Underfull \hbox (badness 10000) in paragraph at lines 346--346
 []|\OT1/cmr/m/n/10.95 Cost, wiring and fail-ure
  []
 
 
-Underfull \hbox (badness 3492) in paragraph at lines 321--321
+Underfull \hbox (badness 3492) in paragraph at lines 346--346
 \OT1/cmr/m/n/10.95 vacy bur-den; de-pends on
  []
 
 
-Underfull \hbox (badness 1412) in paragraph at lines 321--321
+Underfull \hbox (badness 1412) in paragraph at lines 346--346
 \OT1/cmr/m/n/10.95 bound-ing boxes; one node
  []
 
 
-Underfull \hbox (badness 5622) in paragraph at lines 321--321
+Underfull \hbox (badness 5622) in paragraph at lines 346--346
 []|\OT1/cmr/m/n/10.95 Perspective and oc-clu-sion;
  []
 
-
-Underfull \hbox (badness 10000) in alignment at lines 358--358
+[6] [7 <./fig_markers.png (PNG copy)>] [8]
+Underfull \hbox (badness 10000) in alignment at lines 387--387
 [][][] 
  []
 
-[7] [8] [9] [10]
-<fig_dataset_samples.png, id=281, 1626.075pt x 923.45pt>
+[9] [10] [11]
+<fig_dataset_samples.png, id=300, 1626.075pt x 923.45pt>
 File: fig_dataset_samples.png Graphic file (type png)
 <use fig_dataset_samples.png>
-Package pdftex.def Info: fig_dataset_samples.png  used on input line 430.
+Package pdftex.def Info: fig_dataset_samples.png  used on input line 459.
 (pdftex.def)             Requested size: 465.37433pt x 264.28505pt.
- [11 <./fig_dataset_samples.png (PNG copy)>] [12] [13] [14]
-<fig_dashboard.png, id=320, 1606.0pt x 1104.125pt>
-File: fig_dashboard.png Graphic file (type png)
-<use fig_dashboard.png>
-Package pdftex.def Info: fig_dashboard.png  used on input line 507.
-(pdftex.def)             Requested size: 415.86353pt x 285.90324pt.
- [15] [16 <./fig_dashboard.png (PNG copy)>]
-Underfull \hbox (badness 10000) in paragraph at lines 538--538
-[]|\OT1/cmr/m/n/10.95 One-second de-bounce and alerts; sus-tained marker-loss
+ [12] [13 <./fig_dataset_samples.png (PNG copy)>] [14] [15]
+Underfull \hbox (badness 10000) in paragraph at lines 588--588
+[]|\OT1/cmr/m/n/10.95 Software logic, state tran-si-tions,
  []
 
 
-Underfull \hbox (badness 1226) in paragraph at lines 538--538
-[]|\OT1/cmr/m/n/10.95 Root/status ren-der-ing; shut-down com-ple-tion; token-protected
+Underfull \hbox (badness 6978) in paragraph at lines 588--588
+[]|\OT1/cmr/m/n/10.95 Homography ac-cu-racy and height-
  []
 
-[17]
-Underfull \hbox (badness 10000) in alignment at lines 560--560
-[][][] 
+[16]
+Underfull \hbox (badness 1845) in paragraph at lines 611--611
+[]|\OT1/cmr/m/n/10.95 Real OpenCV on ren-dered
  []
 
-<fig_training_curves.png, id=340, 1806.75pt x 762.85pt>
+
+Underfull \hbox (badness 2635) in paragraph at lines 611--611
+[]|\OT1/cmr/m/n/10.95 Flask test client (5); one
+ []
+
+
+Underfull \hbox (badness 6300) in paragraph at lines 611--611
+\OT1/cmr/m/n/10.95 four firmware rule checks
+ []
+
+<fig_training_curves.png, id=345, 1806.75pt x 762.85pt>
 File: fig_training_curves.png Graphic file (type png)
 <use fig_training_curves.png>
-Package pdftex.def Info: fig_training_curves.png  used on input line 565.
+Package pdftex.def Info: fig_training_curves.png  used on input line 638.
 (pdftex.def)             Requested size: 475.278pt x 200.66435pt.
-[18 <./fig_training_curves.png (PNG copy)>]
-<fig_detector_comparison.png, id=349, 1630.09pt x 457.71pt>
+[17] [18 <./fig_training_curves.png (PNG copy)>]
+<fig_detector_comparison.png, id=360, 1630.09pt x 457.71pt>
 File: fig_detector_comparison.png Graphic file (type png)
 <use fig_detector_comparison.png>
-Package pdftex.def Info: fig_detector_comparison.png  used on input line 579.
+Package pdftex.def Info: fig_detector_comparison.png  used on input line 680.
 (pdftex.def)             Requested size: 495.07779pt x 139.01118pt.
-<fig_yolo_positive.png, id=352, 1606.0pt x 875.27pt>
+ [19 <./fig_detector_comparison.png (PNG copy)>]
+<fig_yolo_positive.png, id=368, 1606.0pt x 875.27pt>
 File: fig_yolo_positive.png Graphic file (type png)
 <use fig_yolo_positive.png>
-Package pdftex.def Info: fig_yolo_positive.png  used on input line 588.
+Package pdftex.def Info: fig_yolo_positive.png  used on input line 689.
 (pdftex.def)             Requested size: 455.47066pt x 248.22583pt.
- [19 <./fig_detector_comparison.png (PNG copy)>] [20 <./fig_yolo_positive.png (PNG copy)>] [21] [22] [23] [24] [25
+ [20 <./fig_yolo_positive.png (PNG copy)>] [21] [22] [23] [24] [25
 
 ]
-runsystem(latexminted cleantemp  --timestamp 20261220162128 00639C71BA1DBDE84DB84B3EB15D6820)...executed.
+runsystem(latexminted cleantemp  --timestamp 20261220192509 00639C71BA1DBDE84DB84B3EB15D6820)...executed.
 
  (./rp.aux)
  ***********
@@ -1116,24 +1121,24 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `rp.out' has not changed.
-(rerunfilecheck)             Checksum: CE7DA2725B92441634A41A7DBC32107F;6559.
+(rerunfilecheck)             Checksum: D36A6F125F6667FFA7884EDBC9730D6C;7165.
 Package logreq Info: Writing requests to 'rp.run.xml'.
 \openout1 = `rp.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 37293 strings out of 467525
- 736874 string characters out of 5418981
- 1671539 words of memory out of 5000000
- 65598 multiletter control sequences out of 15000+600000
+ 37315 strings out of 467525
+ 737036 string characters out of 5418981
+ 1676363 words of memory out of 5000000
+ 65614 multiletter control sequences out of 15000+600000
  638468 words of font info for 79 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 86i,12n,117p,1475b,1512s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on rp.pdf (26 pages, 3738199 bytes).
+ 86i,12n,117p,1529b,1512s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
+Output written on rp.pdf (26 pages, 3289728 bytes).
 PDF statistics:
- 503 PDF objects out of 1000 (max. 8388607)
- 427 compressed objects within 5 object streams
- 95 named destinations out of 1000 (max. 500000)
- 320 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 518 PDF objects out of 1000 (max. 8388607)
+ 441 compressed objects within 5 object streams
+ 101 named destinations out of 1000 (max. 500000)
+ 339 words of extra memory for PDF output out of 10000 (max. 10000000)
 
