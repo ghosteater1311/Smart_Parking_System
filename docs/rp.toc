@@ -11,7 +11,7 @@
 \contentsline {subsection}{\numberline {3.3}Common Detector Output}{10}{subsection.3.3}%
 \contentsline {subsection}{\numberline {3.4}Mode 1: Empty-Lot Reference Comparison}{10}{subsection.3.4}%
 \contentsline {subsection}{\numberline {3.5}Mode 2: YOLO11n Object Detection}{11}{subsection.3.5}%
-\contentsline {subsection}{\numberline {3.6}Custom Training Setup}{12}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.6}Custom Training and Supplied Model}{12}{subsection.3.6}%
 \contentsline {section}{\numberline {4}State Management, Debouncing and Alerts}{13}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Stable Bay States}{13}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}Alerts}{13}{subsection.4.2}%
@@ -32,7 +32,10 @@
 \contentsline {subsection}{\numberline {7.3}Frame Annotation}{21}{subsection.7.3}%
 \contentsline {section}{\numberline {8}Verification and Testing}{22}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Automated Test Suite}{22}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Bring-Up and Calibration Tools}{23}{subsection.8.2}%
-\contentsline {section}{\numberline {9}Discussion and Limitations}{24}{section.9}%
-\contentsline {section}{\numberline {10}Conclusion}{25}{section.10}%
-\contentsline {section}{References}{26}{section.10}%
+\contentsline {subsection}{\numberline {8.2}Object Detector Validation}{23}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Real-Time Processing Throughput}{24}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Physical Demonstration Checks}{24}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Bring-Up and Calibration Tools}{25}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Discussion and Limitations}{26}{section.9}%
+\contentsline {section}{\numberline {10}Conclusion}{27}{section.10}%
+\contentsline {section}{References}{28}{section.10}%

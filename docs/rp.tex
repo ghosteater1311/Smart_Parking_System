@@ -148,7 +148,7 @@
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
 \setlength{\emergencystretch}{3em}
-This report presents Smart Parking Vision, a four-bay tabletop parking monitor built as an Internet of Things prototype. A smartphone running Iriun or DroidCam acts as the overhead camera, while a laptop without a graphics processor performs all image processing, stores records, runs a web dashboard and exchanges messages with the rest of the system. Four printed square markers around the parking lot define a perspective transformation onto a fixed 800 by 400 top-down view, so four rectangular bay regions remain valid when the camera is moved. The system can estimate bay occupancy in two interchangeable ways: by comparing the live view with an empty-lot reference photograph, or by running a lightweight YOLO11n object detector on the central processor. A one-second debounce filter suppresses spurious changes before a confirmed bay state is announced. Confirmed states travel as a four-character payload over the public HiveMQ MQTT broker to an ESP32-S3-N16R8 board that drives four light-emitting diodes, one per bay, and to a Vietnamese browser dashboard that combines a live video stream with real-time broker updates. Parking stays and system events are stored in PostgreSQL, locally through Docker or remotely through Neon, with a SQLite fallback, pause accounting during camera outages, and timer closure on shutdown or crash recovery. The current build does not include trained detector weights or a captured reference photograph, and no measurements were taken on the physical prototype, so the report documents the implemented design, its operating parameters and the automated test results rather than detection accuracy or measured latency.
+This report presents Smart Parking Vision, a four-bay tabletop parking monitor built as an Internet of Things prototype. A smartphone running Iriun or DroidCam acts as the overhead camera, while a laptop without a graphics processor performs all image processing, stores records, runs a web dashboard and exchanges messages with the rest of the system. Four printed square markers around the parking lot define a perspective transformation onto a fixed 800 by 400 top-down view, so four rectangular bay regions remain valid when the camera is moved. The system can estimate bay occupancy in two interchangeable ways: by comparing the live view with an empty-lot reference photograph, or by running a lightweight YOLO11n object detector on the central processor. A one-second debounce filter suppresses spurious changes before a confirmed bay state is announced. Confirmed states travel as a four-character payload over the public HiveMQ MQTT broker to an ESP32-S3-N16R8 board that drives four light-emitting diodes, one per bay, and to a Vietnamese browser dashboard that combines a live video stream with real-time broker updates. Parking stays and system events are stored in PostgreSQL, locally through Docker or remotely through Neon, with a SQLite fallback, pause accounting during camera outages, and timer closure on shutdown or crash recovery. The project includes trained weight files and an empty-lot reference photograph. On the supplied validation split the fine-tuned single-class YOLO11n detector reports precision 0.9993, recall 1.0000 and mean average precision at an intersection-over-union threshold of 0.5 of 1.0000, and a processor-only throughput check on an Apple M1 laptop processed warped frames at about 19.7 per second, well above the configured five analyses per second. Physical indicator checks and end-to-end timing on the demonstration hardware remain to be recorded.
 
 \newpage
 \tableofcontents
@@ -167,7 +167,7 @@ The project set out to achieve four goals:
 \item record every vehicle stay with a readable sequential identifier, arrival time, departure time and net duration, including pauses caused by camera outages, and freeze timers cleanly on shutdown or restart.
 \end{itemize}
 
-The rest of the report describes the hardware and architecture, the perspective correction and occupancy detection methods, the state and alert logic, the MQTT contract and firmware behaviour, the database design, the dashboard, the verification performed and the remaining limitations. Everything described is based on the implemented prototype; no accuracy, frame rate or end-to-end latency figures are claimed because no measurements were recorded on the physical setup.
+The rest of the report describes the hardware and architecture, the perspective correction and occupancy detection methods, the state and alert logic, the MQTT contract and firmware behaviour, the database design, the dashboard, the verification performed and the remaining limitations. The detector accuracy figures and processing rate in this report come from the supplied evaluation outputs and a processor-only benchmark; they are not measurements of the physical model lot. End-to-end latency between a real car arriving and an indicator changing is therefore left for the demonstration validation described in the final sections.
 
 \newpage
 \section{System Architecture and Hardware}
@@ -388,6 +388,8 @@ m = \max\left(6,\left\lfloor 0.12\,(b_x^{+}-b_x^{-})\right\rfloor\right).
 \end{equation}
 Here $w_\ell$ and $w_r$ are the widths of the left and right neighbours, and $m$ is a minimum crossing margin. If the changed-pixel ratio inside the band reaches the straddling ratio threshold, 0.20 by default, the detector performs an 8-connected component analysis of the band. The pair is reported as straddling only when a single component covers at least ten percent of the band area and extends past the divider midpoint by more than $m$ pixels on both sides. Bands narrower than five pixels in either direction are ignored.
 
+The method is simple and needs only one stored photograph, but it answers a different question from object detection: it measures change from the empty lot, not the presence of a car. A hand, a person, a bag or a shadow that changes enough pixels in a bay is treated like a vehicle, while a vehicle with appearance close to the reference may be missed. This weakness is the reason for developing the second detector.
+
 \begin{figure}[H]
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
 load the stored empty-lot reference and convert it to blurred grayscale
@@ -427,8 +429,8 @@ keep all accepted boxes with class name and confidence for display
 \end{lstlisting}
 \end{figure}
 
-\subsection{Custom Training Setup}
-For a custom model, the operator can collect training frames while the system is running: pressing the space bar saves the current warped 800 by 400 frame for labelling. Fine-tuning is prepared for a free cloud notebook with a T4 graphics processor. The training configuration starts from the standard YOLO11n weights, trains for up to 80 epochs at an input size of 640 pixels with batch size 16 and stops early after 20 epochs without improvement. Data augmentation uses horizontal and vertical flips with probability 0.5, rotation up to $10^{\circ}$, value jitter of 0.3 and mosaic augmentation with probability 0.5. The training run reports precision, recall, mean average precision at 0.5 and mean average precision from 0.5 to 0.95 on the validation split, and exports the best weights under the name expected by the active configuration. The notebook contains no stored training output, so no training metrics are quoted in this report.
+\subsection{Custom Training and Supplied Model}
+For a custom model, the operator can collect training frames while the system is running: pressing the space bar saves the current warped 800 by 400 frame for labelling. The supplied detector was fine-tuned from the standard YOLO11n weight file as a single-class car detector on a custom top-down dataset. The dataset includes positive images of cars and negative images of empty bays and non-car objects placed in the scene, so that the model learns to recognise cars rather than any change in a bay. The first ten network layers were frozen during fine-tuning to retain the general features learned from the original weights. The run was configured for up to 60 epochs at 640-pixel input, batch size 16 and early stopping after 15 epochs without improvement. Augmentation included horizontal and vertical flips with probability 0.5, rotation up to $10^{\circ}$, value jitter of 0.3 and mosaic augmentation with probability 0.5, switched off for the last ten epochs. The run recorded 51 epochs and saved its best checkpoint from epoch 36; its validation results are reported in the verification section. The image collection supplied with the project contains 402 warped frames for this kind of training.
 
 \newpage
 \section{State Management, Debouncing and Alerts}
@@ -707,9 +709,87 @@ Web dashboard & 1 & Rendering the root page and reading the status endpoint thro
 \end{tabularx}
 \end{table}
 
-The suite was executed once for this report on macOS in an isolated Python environment with Python 3.13.18, OpenCV 5.1.0 (headless build), NumPy 2.5.5, Flask 3.1.3, SQLAlchemy 2.1.10, Alembic 1.20.1, pydantic 2.14.4 and paho-mqtt, without a camera, an ESP32, a broker or the Ultralytics package. All 13 tests passed in about 1.1 seconds, including the Alembic upgrade and downgrade subprocesses and the web shutdown test, whose log line reports that the server saved the one active stay as XE-0001. Two limitations apply to this result. The YOLO test exercises the missing-weights branch because no model file is present, so no inference is tested. The tests use synthetic frames and temporary databases, so passing them says nothing about detection accuracy, camera behaviour or latency on the physical lot.
+The suite was executed once for this report on macOS in an isolated Python environment with Python 3.13.18, OpenCV 5.1.0 (headless build), NumPy 2.5.5, Flask 3.1.3, SQLAlchemy 2.1.10, Alembic 1.20.1, pydantic 2.14.4 and paho-mqtt, without a camera, an ESP32, a broker or the Ultralytics package. All 13 tests passed in about 1.1 seconds, including the Alembic upgrade and downgrade subprocesses and the web shutdown test, whose log line reports that the server saved the one active stay as XE-0001. Two limitations apply to this result. The YOLO test deliberately points at a nonexistent weight file and exercises the missing-weights fallback, so no inference is tested. The tests use synthetic frames and temporary databases, so passing them says nothing about detection accuracy, camera behaviour or latency on the physical lot.
 
 To reproduce the test run, a developer installs the Python dependencies listed in the project's requirements, copies the environment example to a local environment file, starts the PostgreSQL database through Docker Compose, applies database migrations with Alembic, and runs the automated test suite with the standard Python test discovery command. The application itself can then be started in reference mode for a first hardware-free check of the dashboard.
+
+\subsection{Object Detector Validation}
+Unlike the automated unit test above, which checks only the missing-weights fallback, the supplied trained detector was evaluated with its real weight files. The model has a single class, car. The supplied evaluation output records 51 completed epochs from a 60-epoch early-stopping schedule; the best checkpoint was saved at epoch 36 and the last checkpoint at epoch 51. Table~\ref{tab:yolo-metrics} lists the validation metrics exported for both checkpoints.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Validation metrics reported by the supplied training run.}
+\label{tab:yolo-metrics}
+\begin{tabularx}{\textwidth}{@{}P{5.0cm}P{4.0cm}P{4.0cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Best checkpoint (epoch 36)} & \textbf{Last checkpoint (epoch 51)} \\
+\midrule
+Precision & 0.9993 & 0.9994 \\
+Recall & 1.0000 & 1.0000 \\
+mAP at IoU 0.50 & 1.0000 & 1.0000 \\
+mAP at IoU 0.50 to 0.95 & 0.8971 & 0.8935 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The metrics are those exported by the supplied run; this report did not retrain the model. They are encouraging for the prototype: the validation prediction mosaics show boxes on the cars and no boxes on visible hands or on the background (Figure~\ref{fig:val-pred}). Because the metrics come from the run's own validation split, they describe held-out data for that run, not necessarily the demonstration camera angle and lighting. A live demonstration should therefore still be accompanied by the physical checks in the next subsection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{validation_predictions.jpg}
+\caption{Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed.}
+\label{fig:val-pred}
+\end{figure}
+
+\subsection{Real-Time Processing Throughput}
+To check whether the second detector can keep up with a live demonstration, the supplied best checkpoint was timed on the laptop used to prepare this report: an Apple M1 MacBook Air with 8~GB of memory, using the processor only and four PyTorch CPU threads. The benchmark used 60 distinct 800 by 400 frames sampled from the project's image collection, with a confidence threshold of 0.5 and a 640-pixel network input; five warm-up detections were discarded. Table~\ref{tab:throughput} summarises the timing. For comparison, the same procedure with 100 distinct frames gave a mean of 0.55~ms per frame for the reference-image detector.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames.}
+\label{tab:throughput}
+\begin{tabularx}{\textwidth}{@{}P{6.6cm}X@{}}
+\toprule
+\textbf{Measurement} & \textbf{Result} \\
+\midrule
+Model loading time & 0.14~s \\
+Inference time per frame, mean & 50.7~ms \\
+Inference time per frame, median & 47.0~ms \\
+Inference time per frame, 95th percentile & 67.5~ms \\
+Inference time per frame, minimum to maximum & 39.3 to 129.4~ms \\
+Throughput from the mean & 19.7 frames per second \\
+Reference-image detector, mean per frame & 0.55~ms (about 1824 frames per second) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The configured analysis interval is 200~ms per detection pass, or five passes per second. The measured YOLO average of 50.7~ms uses about a quarter of that interval, leaving roughly 150~ms of each pass for capture, warping, state updates and communication, so the detector fits comfortably within the software timing budget on this machine. The reference detector is far cheaper because it performs simple image arithmetic rather than a neural network. Two qualifications apply. The benchmark timed only the detector on already warped frames, without simultaneous camera capture, MJPEG encoding and web traffic, so contention could reduce the frame rate on the full application. It also used a specific laptop; the demonstration laptop should be checked with the same measurement before the presentation.
+
+\subsection{Physical Demonstration Checks}
+The remaining results needed for a real-time demonstration are measurements from the physical setup rather than more offline accuracy figures. Table~\ref{tab:demo-checks} lists the checks to perform on the model lot with the phone camera, ESP32 board and dashboard all running. Each condition should be repeated a few times and its observed state, alert, indicator light and elapsed time noted. In particular, the time from placing or removing a car to the corresponding light-emitting diode changing, and to the dashboard row appearing, is the end-to-end latency that the presentation should quote.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Physical demonstration checks and the measurements to record.}
+\label{tab:demo-checks}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}X@{}}
+\toprule
+\textbf{Scenario} & \textbf{Expected behaviour and result to record} \\
+\midrule
+Empty lot & Capture the reference or start the detector; all four bays read free, the payload is 1111 and all four lights are on. Record readiness and initial frame rate. \\
+Single car in each bay & Only that bay changes after the one-second debounce; its light turns off and its payload character becomes 0. Record correctness and delay. \\
+All four bays occupied & Payload is 0000, all lights are off and the lot-full alert appears. Record alert visibility. \\
+Adjacent straddling & The pair is marked as straddling with the warning overlay and alert. Record whether the alert clears when the car is removed. \\
+Non-car distractor & Place a hand or cardboard in a bay: YOLO mode should keep it free, while reference mode treats the pixel change as occupancy. Record both outcomes as evidence for choosing YOLO. \\
+Camera loss and return & Disconnect under 30~s: the stay pauses and resumes with the outage excluded. Exceed 30~s: the stay ends with the timeout reason and a fresh stay opens if the car remains. Record end reason and timer. \\
+Markers missing & Cover a marker for more than 0.6~s: the alert appears and confirmed states are held; restoring it clears the alert. Record marker count and state stability. \\
+Shutdown and MQTT contract & Clean shutdown ends active stays with the shutdown reason; crash recovery uses the last heartbeat. Check retained slot payload after laptop disconnect, board online/offline status and rejection of a malformed payload. Record end reason and observed messages. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Bring-Up and Calibration Tools}
 Several small standalone tools support building the prototype step by step before the full server is needed. Table~\ref{tab:tools} lists their purposes in plain terms. They are not part of the running system, but they make wiring checks, marker printing, warp calibration, MQTT testing and training-frame collection repeatable.
@@ -737,10 +817,10 @@ Training frame collector & Saves warped 800 by 400 frames when the space bar is 
 
 \newpage
 \section{Discussion and Limitations}
-The prototype demonstrates a complete path from camera sensing through wireless communication and embedded indication to storage and visualisation, and its automated tests pass. Several limitations remain, some inherent to the design choices and some caused by the state of the current deliverable.
+The prototype demonstrates a complete path from camera sensing through wireless communication and embedded indication to storage and visualisation, and its automated tests pass. Trained weight files and an empty-lot reference photograph are now part of the project assets. The remaining limitations therefore concern deployment conditions, operating assumptions and the absence of live measurements on the physical prototype.
 
 \begin{itemize}
-\item \textbf{No measurement data and no trained or reference assets.} The current build has no trained detector weights, no captured empty-lot reference photograph, no saved training output and no measurement logs. There is therefore no detection accuracy, camera frame rate or end-to-end latency result to report. The active configuration selects the YOLO detector with a custom weight name that is not present, so a fresh start runs with the detector not ready until the weights are supplied or the mode is switched to reference after capturing an empty lot.
+\item \textbf{Reference mode detects change rather than cars.} Because reference mode works on pixel differences from one empty-lot photograph, lighting shifts, camera movement, shadows or non-car objects inside a bay can produce false occupancy. The fine-tuned YOLO detector is the primary mode; reference mode remains a simple fallback that needs only an empty-lot photograph.
 \item \textbf{Public broker and external assets.} The HiveMQ broker is unauthenticated, and the topic prefix is stored in both the configuration and the firmware. Anyone who knows the prefix can publish retained slot states or alerts that would be accepted by the board and displayed by the dashboard. The page also loads the MQTT client library from a public content delivery network and fonts from Google Fonts, so an offline demonstration loses live updates and its intended typography.
 \item \textbf{Four bays are fixed throughout the design.} The bay rectangle update validates exactly four rectangles, the database check constraint stops at slot 4, the MQTT payload is four characters, the firmware declares four indicator pins, the dashboard loops over four bays and the summary counts slots 1 to 4. Supporting a different number of bays would require coordinated changes across all of these parts.
 \item \textbf{Stay codes can repeat after deletion.} The next stay sequence number is derived from the highest session record identifier plus one. After completed sessions are deleted, later stays can reuse an identifier that already appeared in a previous export.
@@ -754,7 +834,7 @@ The prototype demonstrates a complete path from camera sensing through wireless 
 \section{Conclusion}
 Smart Parking Vision is a four-bay Internet of Things parking monitor built around a single camera, a central laptop application and a small microcontroller indicator node. Printed fiducial markers and perspective correction make the bay geometry independent of small camera movements. Two interchangeable detectors, reference-image differencing and a lightweight YOLO11n model, feed a common state layer that debounces readings, raises four kinds of operational alerts and manages parking stays through camera outages, clean shutdowns and crash recovery. Confirmed states are delivered over MQTT to an ESP32-S3-N16R8 that validates every payload before driving four indicator lights, and to a Vietnamese browser dashboard that combines live video with broker updates. Sessions and events are stored in PostgreSQL through a migrated schema with a SQLite fallback.
 
-The 13 automated tests pass in the reference software environment. Hardware-side validation remains: provide trained weights or a captured empty-lot reference image so that a detector is ready at startup, check the LED sweep, retained payload, marker warp under movement and all four alert conditions on the real board and camera, and measure detection rate, change-to-indicator latency and detection accuracy on a labelled frame set.
+Offline, the fine-tuned single-class detector reports precision 0.9993, recall 1.0000 and mAP@0.5 of 1.0000 at its best validation epoch, and in a processor-only benchmark on an Apple M1 laptop processed a warped frame at 640-pixel network input in 50.7~ms on average, about 19.7 frames per second, roughly four times the configured five analyses per second. These figures show that the detector fits well inside the software's real-time budget on that machine; they do not replace live measurements on the demonstration setup. The remaining validation is physical: run the empty, single-car, full, straddling, distractor, camera-loss, marker-loss and restart scenarios on the actual lot, check the four LEDs and retained MQTT topics, and record change-to-indicator latency for the presentation.
 
 \clearpage
 \printbibliography[heading=bibintoc,title={References}]

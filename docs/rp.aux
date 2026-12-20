@@ -51,7 +51,7 @@
 \newlabel{eq:band}{{4}{11}{Mode 1: Empty-Lot Reference Comparison}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Mode 2: YOLO11n Object Detection}{11}{subsection.3.5}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Custom Training Setup}{12}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Custom Training and Supplied Model}{12}{subsection.3.6}\protected@file@percent }
 \def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{\numberline {4}State Management, Debouncing and Alerts}{13}{section.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Stable Bay States}{13}{subsection.4.1}\protected@file@percent }
@@ -108,15 +108,28 @@
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Automated test groups and their coverage.}}{22}{table.caption.20}\protected@file@percent }
 \newlabel{tab:tests}{{10}{22}{Automated test groups and their coverage}{table.caption.20}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Bring-Up and Calibration Tools}{23}{subsection.8.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Helper tools used during bring-up and calibration.}}{23}{table.caption.21}\protected@file@percent }
-\newlabel{tab:tools}{{11}{23}{Helper tools used during bring-up and calibration}{table.caption.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Object Detector Validation}{23}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Validation metrics reported by the supplied training run.}}{23}{table.caption.21}\protected@file@percent }
+\newlabel{tab:yolo-metrics}{{11}{23}{Validation metrics reported by the supplied training run}{table.caption.21}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed.}}{23}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:val-pred}{{4}{23}{Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed}{figure.caption.22}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion and Limitations}{24}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Real-Time Processing Throughput}{24}{subsection.8.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames.}}{24}{table.caption.23}\protected@file@percent }
+\newlabel{tab:throughput}{{12}{24}{Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Physical Demonstration Checks}{24}{subsection.8.4}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{25}{section.10}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Physical demonstration checks and the measurements to record.}}{25}{table.caption.24}\protected@file@percent }
+\newlabel{tab:demo-checks}{{13}{25}{Physical demonstration checks and the measurements to record}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}Bring-Up and Calibration Tools}{25}{subsection.8.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Helper tools used during bring-up and calibration.}}{25}{table.caption.25}\protected@file@percent }
+\newlabel{tab:tools}{{14}{25}{Helper tools used during bring-up and calibration}{table.caption.25}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{References}{26}{section.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion and Limitations}{26}{section.9}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{27}{section.10}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{References}{28}{section.10}\protected@file@percent }
 \abx@aux@read@bbl@mdfivesum{3BAEFEB741EDF5084690C8E613ABCAA7}
 \abx@aux@defaultrefcontext{0}{garrido2014aruco}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{oasis2014mqtt}{ynt/global//global/global/global}
@@ -126,4 +139,4 @@
 \abx@aux@defaultrefcontext{0}{sqlalchemy20}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{flask_docs}{ynt/global//global/global/global}
 \xdef \mintedoldcachechecksum{\detokenize{\minted@cachechecksum }}
-\gdef \@abspage@last{27}
+\gdef \@abspage@last{29}

@@ -1,0 +1,7 @@
+Trong báo cáo với slide thì làm nhấn mạnh cái này nhá
+Mình có 2 cách để nhận diện 1 slot có xe không, cách 1 là so sánh từng pixel để xem số pixel khác nhau, nhưng cách 1 này yếu bởi có bất cứ cái j vào thì nó cũng bảo là bãi xe kín, nên trong thực tế chỉ cần người đứng vào bãi thì nó vẫn bảo là có xe đỗ rồi. Nên mình mới nâng cấp part 2 là train model yolo, thì mình dùng yolo11n nano, kqua chạy với weight pretrained thì không bắt được xe nào vì khác miền dữ liệu. Nên mình pretrained lại bằng cách tự chụp dữ liệu rồi sau đó dùng roboflow gán nhãn. Xong thì nói sâu về cách tạo data phải có cả pos và neg sample, có cả ảnh chỉ có xe để model biết đâu là xe, có cả các ảnh thêm các vật thể bên ngoài vào để dạy cho yolo biết không nhận diện các cái nào, chỉ thấy xe thì mới coi là bãi đỗ có người. Và khi pretrained thì mình đóng băng các lớp đầu để vẫn giữ được các knowledge cũ 
+
+
+Với cần phải có cái pipeline 4 luồng đồng thời hoạt động của mình, 1. Camera đang chạy stream lên web, 2. mqtt, 3. fast api, 4. web socket. Và chú ý cái pipeline receiver và sender, ví dụ với từng thiết bị nó sẽ chuyển gì và nhận cái gì
+
+Cuối là cái luồng hoạt động của mình là còn lưu trữ cả thời gian đỗ xe của mỗi xe để record lại làm lịch sử. Có cập nhật tới db neon luôn. Và xem cách xử lý hiện tại khi gặp sự cố, rồi là web của mình hiện tại đang lưu trữ những gì.

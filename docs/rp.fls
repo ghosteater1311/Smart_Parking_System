@@ -404,6 +404,11 @@ INPUT ../Smart_Parking_Vision-main/aruco_markers/aruco_print_sheet_A4.png
 INPUT ../Smart_Parking_Vision-main/aruco_markers/aruco_print_sheet_A4.png
 INPUT ../Smart_Parking_Vision-main/aruco_markers/aruco_print_sheet_A4.png
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
+INPUT ./validation_predictions.jpg
+INPUT ./validation_predictions.jpg
+INPUT ./validation_predictions.jpg
+INPUT ./validation_predictions.jpg
+INPUT ./validation_predictions.jpg
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmti12.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmcsc10.tfm
 INPUT rp.aux
