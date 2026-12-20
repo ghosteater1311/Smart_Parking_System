@@ -19,6 +19,34 @@
 
 \refsection{0}
   \datalist[entry]{ynt/global//global/global/global}
+    \entry{bradski2000opencv}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=a780b2fbd99e4f7ce78d33324e39d4c2}{%
+           family={Bradski},
+           familyi={B\bibinitperiod},
+           given={Gary},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{fullhash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{fullhashraw}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{bibnamehash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{authorbibnamehash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{authornamehash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{authorfullhash}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \strng{authorfullhashraw}{a780b2fbd99e4f7ce78d33324e39d4c2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Dr. Dobb's Journal of Software Tools}
+      \field{number}{11}
+      \field{title}{The {OpenCV} Library}
+      \field{volume}{25}
+      \field{year}{2000}
+      \field{pages}{120\bibrangedash 125}
+      \range{pages}{6}
+    \endentry
     \entry{garrido2014aruco}{article}{}{}
       \name{author}{4}{}{%
         {{hash=f564498c51cf1f10087d9696669a2d64}{%
@@ -59,6 +87,11 @@
       \field{title}{Automatic generation and detection of highly reliable fiducial markers under occlusion}
       \field{volume}{47}
       \field{year}{2014}
+      \field{pages}{2280\bibrangedash 2292}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1016/j.patcog.2014.01.005
+      \endverb
     \endentry
     \entry{oasis2014mqtt}{misc}{}{}
       \name{author}{1}{}{%
@@ -80,12 +113,16 @@
       \field{labeltitlesource}{title}
       \field{howpublished}{OASIS Standard}
       \field{title}{{MQTT} Version 3.1.1}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
       \field{year}{2014}
+      \field{urldateera}{ce}
       \verb{urlraw}
-      \verb http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
+      \verb https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
       \endverb
       \verb{url}
-      \verb http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
+      \verb https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html
       \endverb
     \endentry
     \entry{redmon2016yolo}{inproceedings}{}{}
@@ -126,6 +163,52 @@
       \field{booktitle}{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}
       \field{title}{You Only Look Once: Unified, Real-Time Object Detection}
       \field{year}{2016}
+      \field{pages}{779\bibrangedash 788}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/CVPR.2016.91
+      \endverb
+    \endentry
+    \entry{diazogas2020survey}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=cbcf9a5d3459f6f914c792525b632eb8}{%
+           family={Diaz\bibnamedelima Ogás},
+           familyi={D\bibinitperiod\bibinitdelim O\bibinitperiod},
+           given={Mathias\bibnamedelima Gabriel},
+           giveni={M\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+        {{hash=d52b22ecba0f21230fa85a03eae93bc4}{%
+           family={Fabregat},
+           familyi={F\bibinitperiod},
+           given={Ramon},
+           giveni={R\bibinitperiod}}}%
+        {{hash=d46eeed4f425ec96d9f0f7ce5eb860af}{%
+           family={Aciar},
+           familyi={A\bibinitperiod},
+           given={Silvana},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{fullhash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{fullhashraw}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{bibnamehash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{authorbibnamehash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{authornamehash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{authorfullhash}{27d00e449145b854c96cbe34a52c9c05}
+      \strng{authorfullhashraw}{27d00e449145b854c96cbe34a52c9c05}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Applied Sciences}
+      \field{number}{11}
+      \field{title}{Survey of Smart Parking Systems}
+      \field{volume}{10}
+      \field{year}{2020}
+      \field{pages}{3872}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.3390/app10113872
+      \endverb
     \endentry
     \entry{ultralytics_yolo11}{misc}{}{}
       \name{author}{1}{}{%
@@ -146,12 +229,71 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{title}{{YOLO11} Documentation}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
       \field{year}{2024}
+      \field{urldateera}{ce}
       \verb{urlraw}
       \verb https://docs.ultralytics.com/models/yolo11/
       \endverb
       \verb{url}
       \verb https://docs.ultralytics.com/models/yolo11/
+      \endverb
+    \endentry
+    \entry{ditta2025anpr}{article}{}{}
+      \name{author}{6}{}{%
+        {{hash=fb323f6dc7cf54f1c08318f285fae91d}{%
+           family={Ditta},
+           familyi={D\bibinitperiod},
+           given={Allah},
+           giveni={A\bibinitperiod}}}%
+        {{hash=eb96680b370391b0a93149c0c029efd9}{%
+           family={Ahmed},
+           familyi={A\bibinitperiod},
+           given={Muhammad\bibnamedelima Maroof},
+           giveni={M\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=71a96bfdc453fa6065d37d2faf007da4}{%
+           family={Mazhar},
+           familyi={M\bibinitperiod},
+           given={Tehseen},
+           giveni={T\bibinitperiod}}}%
+        {{hash=cd2c3af0b7184ca4d1f4de08da2a8f46}{%
+           family={Shahzad},
+           familyi={S\bibinitperiod},
+           given={Tariq},
+           giveni={T\bibinitperiod}}}%
+        {{hash=8a6ce7d2ae5dbd4401cb65e734df6d76}{%
+           family={Alahmed},
+           familyi={A\bibinitperiod},
+           given={Yazan},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=a40229d672c63153ec006f11b0e11d8f}{%
+           family={Hamam},
+           familyi={H\bibinitperiod},
+           given={Habib},
+           giveni={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{afe842f9044d696765304762b7c21eff}
+      \strng{fullhash}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \strng{fullhashraw}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \strng{bibnamehash}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \strng{authorbibnamehash}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \strng{authornamehash}{afe842f9044d696765304762b7c21eff}
+      \strng{authorfullhash}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \strng{authorfullhashraw}{16ea69bb8d030d907b44723ad0f0c2ac}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Measurement: Sensors}
+      \field{title}{Number plate recognition smart parking management system using {IoT}}
+      \field{volume}{37}
+      \field{year}{2025}
+      \field{pages}{101409}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.measen.2024.101409
       \endverb
     \endentry
     \entry{alembic_docs}{misc}{}{}
@@ -175,7 +317,6 @@
       \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{note}{Online documentation}
       \field{title}{{Alembic} Documentation}
       \field{urlday}{20}
       \field{urlmonth}{12}
@@ -209,7 +350,6 @@
       \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{note}{Online documentation}
       \field{title}{{SQLAlchemy} 2.0 Documentation}
       \field{urlday}{20}
       \field{urlmonth}{12}
@@ -220,6 +360,126 @@
       \endverb
       \verb{url}
       \verb https://docs.sqlalchemy.org/en/20/
+      \endverb
+    \endentry
+    \entry{paho_mqtt}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=ba965a2360c8acdc8182fb5f00ea04f0}{%
+           family={{Eclipse Foundation}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{fullhash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{fullhashraw}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{bibnamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{authorbibnamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{authornamehash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{authorfullhash}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \strng{authorfullhashraw}{ba965a2360c8acdc8182fb5f00ea04f0}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Eclipse {Paho} {MQTT} {Python} Client Documentation}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://eclipse.dev/paho/files/paho.mqtt.python/html/index.html
+      \endverb
+      \verb{url}
+      \verb https://eclipse.dev/paho/files/paho.mqtt.python/html/index.html
+      \endverb
+    \endentry
+    \entry{espressif_esp32s3}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=66589871a3c3f27bcbf3891133af42b1}{%
+           family={{Espressif Systems}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{fullhash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{fullhashraw}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{bibnamehash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{authorbibnamehash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{authornamehash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{authorfullhash}{66589871a3c3f27bcbf3891133af42b1}
+      \strng{authorfullhashraw}{66589871a3c3f27bcbf3891133af42b1}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ESP32-S3} Series}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.espressif.com/en/products/socs/esp32-s3
+      \endverb
+      \verb{url}
+      \verb https://www.espressif.com/en/products/socs/esp32-s3
+      \endverb
+    \endentry
+    \entry{hivemq_public}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=0171a4031e03845688141f0ca6f54ad2}{%
+           family={{HiveMQ}},
+           familyi={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{fullhash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{fullhashraw}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{bibnamehash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{authorbibnamehash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{authornamehash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{authorfullhash}{0171a4031e03845688141f0ca6f54ad2}
+      \strng{authorfullhashraw}{0171a4031e03845688141f0ca6f54ad2}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{HiveMQ} Public {MQTT} Broker}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.hivemq.com/mqtt/public-mqtt-broker/
+      \endverb
+      \verb{url}
+      \verb https://www.hivemq.com/mqtt/public-mqtt-broker/
+      \endverb
+    \endentry
+    \entry{postgresql_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=36423acfb135ffe286ea438eafcb0bc6}{%
+           family={{PostgreSQL Global Development Group}},
+           familyi={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{fullhash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{fullhashraw}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{bibnamehash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{authorbibnamehash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{authornamehash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{authorfullhash}{36423acfb135ffe286ea438eafcb0bc6}
+      \strng{authorfullhashraw}{36423acfb135ffe286ea438eafcb0bc6}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{PostgreSQL} Documentation}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.postgresql.org/docs/
+      \endverb
+      \verb{url}
+      \verb https://www.postgresql.org/docs/
       \endverb
     \endentry
     \entry{flask_docs}{misc}{}{}
@@ -242,7 +502,6 @@
       \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{note}{Online documentation}
       \field{title}{{Flask} Documentation}
       \field{urlday}{20}
       \field{urlmonth}{12}

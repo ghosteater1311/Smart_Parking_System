@@ -9,134 +9,151 @@
 \@writefile{toc}{\contentsline {section}{Abstract}{1}{Doc-Start}\protected@file@percent }
 \def\@LN@column{1}
 \def\@LN@column{1}
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{4}{section.1}\protected@file@percent }
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {2}System Architecture and Hardware}{5}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Functional Architecture}{5}{subsection.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status.}}{5}{figure.caption.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{3}{section.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status. The laptop also publishes its own retained presence on a separate status topic.}}{3}{figure.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:system-arch}{{1}{5}{System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status}{figure.caption.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Software Structure and Concurrency}{5}{subsection.2.2}\protected@file@percent }
+\newlabel{fig:system-arch}{{1}{3}{System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status. The laptop also publishes its own retained presence on a separate status topic}{figure.caption.1}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Hardware Components}{6}{subsection.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Hardware required by the demonstration.}}{6}{table.caption.2}\protected@file@percent }
-\newlabel{tab:bom}{{1}{6}{Hardware required by the demonstration}{table.caption.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces GPIO mapping used by both firmware programs.}}{6}{table.caption.3}\protected@file@percent }
-\newlabel{tab:pinout}{{2}{6}{GPIO mapping used by both firmware programs}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}System Architecture and Hardware}{4}{section.2}\protected@file@percent }
+\newlabel{sec:architecture}{{2}{4}{System Architecture and Hardware}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Requirements and design targets}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Node roles and sender/receiver behaviour}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Receiver and sender behaviour of each node.}}{4}{table.caption.2}\protected@file@percent }
+\newlabel{tab:node-roles}{{1}{4}{Receiver and sender behaviour of each node}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Concurrency and process structure}{4}{subsection.2.3}\protected@file@percent }
+\abx@aux@cite{0}{espressif_esp32s3}
+\abx@aux@segm{0}{0}{espressif_esp32s3}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Operating Parameters}{7}{subsection.2.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Default values compared with the active configuration.}}{7}{table.caption.4}\protected@file@percent }
-\newlabel{tab:params}{{3}{7}{Default values compared with the active configuration}{table.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Hardware and physical arrangement}{5}{subsection.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hardware required by the demonstration.}}{5}{table.caption.3}\protected@file@percent }
+\newlabel{tab:bom}{{2}{5}{Hardware required by the demonstration}{table.caption.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces GPIO mapping and LED logic used by the firmware.}}{6}{table.caption.4}\protected@file@percent }
+\newlabel{tab:pinout}{{3}{6}{GPIO mapping and LED logic used by the firmware}{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces LED wiring schematic. Each GPIO drives one LED through a 220--330~$\Omega $ resistor to the common ground. The firmware drives a pin high for a free bay and low for an occupied bay, and blinks all four LEDs together at 500~ms intervals when the network, broker, laptop heartbeat or initial slot state is unavailable.}}{6}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:wiring}{{2}{6}{LED wiring schematic. Each GPIO drives one LED through a 220--330~$\Omega $ resistor to the common ground. The firmware drives a pin high for a free bay and low for an occupied bay, and blinks all four LEDs together at 500~ms intervals when the network, broker, laptop heartbeat or initial slot state is unavailable}{figure.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Printable A4 sheet of the four ArUco markers (dictionary $4\times 4\_50$, identifiers 0--3) mounted around the lot, with white quiet zones and a position label on each marker.}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:markers}{{3}{6}{Printable A4 sheet of the four ArUco markers (dictionary $4\times 4\_50$, identifiers 0--3) mounted around the lot, with white quiet zones and a position label on each marker}{figure.caption.6}{}}
+\abx@aux@cite{0}{diazogas2020survey}
+\abx@aux@segm{0}{0}{diazogas2020survey}
+\abx@aux@cite{0}{ditta2025anpr}
+\abx@aux@segm{0}{0}{ditta2025anpr}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Design alternatives and cost}{7}{subsection.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Comparison of smart-parking sensing approaches.}}{7}{table.caption.7}\protected@file@percent }
+\newlabel{tab:alternatives}{{4}{7}{Comparison of smart-parking sensing approaches}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Operating parameters}{7}{subsection.2.6}\protected@file@percent }
+\abx@aux@cite{0}{bradski2000opencv}
+\abx@aux@segm{0}{0}{bradski2000opencv}
 \abx@aux@cite{0}{garrido2014aruco}
 \abx@aux@segm{0}{0}{garrido2014aruco}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Computer Vision Pipeline}{8}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Frame Acquisition and Reconnection}{8}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Perspective Correction with Fiducial Markers}{8}{subsection.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Default values compared with the active configuration.}}{8}{table.caption.8}\protected@file@percent }
+\newlabel{tab:params}{{5}{8}{Default values compared with the active configuration}{table.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Vision Pipeline}{8}{section.3}\protected@file@percent }
+\newlabel{sec:vision}{{3}{8}{Vision Pipeline}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Frame acquisition and reconnection}{8}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Perspective correction and its assumptions}{8}{subsection.3.2}\protected@file@percent }
 \def\@LN@column{1}
-\newlabel{eq:homography}{{1}{9}{Perspective Correction with Fiducial Markers}{equation.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Printable A4 sheet of the four markers, identified by number 0 to 3. The markers are mounted outside the four bays so that vehicles cannot obscure them.}}{9}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:aruco-sheet}{{2}{9}{Printable A4 sheet of the four markers, identified by number 0 to 3. The markers are mounted outside the four bays so that vehicles cannot obscure them}{figure.caption.6}{}}
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Common Detector Output}{10}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Mode 1: Empty-Lot Reference Comparison}{10}{subsection.3.4}\protected@file@percent }
-\newlabel{eq:mask}{{2}{10}{Mode 1: Empty-Lot Reference Comparison}{equation.2}{}}
-\newlabel{eq:ratio}{{3}{10}{Mode 1: Empty-Lot Reference Comparison}{equation.3}{}}
+\newlabel{eq:homography}{{1}{9}{Perspective correction and its assumptions}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Common detector output}{9}{subsection.3.3}\protected@file@percent }
 \abx@aux@cite{0}{redmon2016yolo}
 \abx@aux@segm{0}{0}{redmon2016yolo}
 \abx@aux@cite{0}{ultralytics_yolo11}
 \abx@aux@segm{0}{0}{ultralytics_yolo11}
 \def\@LN@column{1}
-\newlabel{eq:band}{{4}{11}{Mode 1: Empty-Lot Reference Comparison}{equation.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Mode 2: YOLO11n Object Detection}{11}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Reference-image comparison}{10}{subsection.3.4}\protected@file@percent }
+\newlabel{eq:mask}{{2}{10}{Reference-image comparison}{equation.2}{}}
+\newlabel{eq:ratio}{{3}{10}{Reference-image comparison}{equation.3}{}}
+\newlabel{eq:band}{{4}{10}{Reference-image comparison}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}YOLO11n object detector}{10}{subsection.3.5}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Custom Training and Supplied Model}{12}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Custom training data and model}{11}{subsection.3.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Real top-down frames from the collected image set. The lot is light-brown corrugated cardboard with four adjacent bays; the model was trained with both vehicle-positive and non-car negative examples.}}{11}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:data-samples}{{4}{11}{Real top-down frames from the collected image set. The lot is light-brown corrugated cardboard with four adjacent bays; the model was trained with both vehicle-positive and non-car negative examples}{figure.caption.9}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {4}State Management, Debouncing and Alerts}{13}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Stable Bay States}{13}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Alerts}{13}{subsection.4.2}\protected@file@percent }
-\def\@LN@column{1}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Alert types raised by the state manager.}}{14}{table.caption.11}\protected@file@percent }
-\newlabel{tab:alerts}{{4}{14}{Alert types raised by the state manager}{table.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Camera Loss and the Stay Lifecycle}{14}{subsection.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Parking stay states and the end reasons implemented by the state logic and the session store.}}{14}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:session-fsm}{{3}{14}{Parking stay states and the end reasons implemented by the state logic and the session store}{figure.caption.12}{}}
-\def\@LN@column{1}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces End reasons recorded for a completed parking stay.}}{15}{table.caption.13}\protected@file@percent }
-\newlabel{tab:end-reasons}{{5}{15}{End reasons recorded for a completed parking stay}{table.caption.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Reconciliation After an Outage}{15}{subsection.4.4}\protected@file@percent }
-\abx@aux@cite{0}{oasis2014mqtt}
-\abx@aux@segm{0}{0}{oasis2014mqtt}
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {5}MQTT Communication and ESP32 Firmware}{16}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Topic Contract}{16}{subsection.5.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces MQTT topics shared by the laptop, the board and the browser.}}{16}{table.caption.14}\protected@file@percent }
-\newlabel{tab:mqtt-topics}{{6}{16}{MQTT topics shared by the laptop, the board and the browser}{table.caption.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Laptop-Side MQTT Client}{16}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}ESP32 Firmware}{16}{subsection.5.3}\protected@file@percent }
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}End-to-End Path and Timing Budget}{17}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}State, Communication and Persistence}{12}{section.4}\protected@file@percent }
+\newlabel{sec:state}{{4}{12}{State, Communication and Persistence}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Debouncing and alerts}{12}{subsection.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Alert types raised by the state manager.}}{12}{table.caption.10}\protected@file@percent }
+\newlabel{tab:alerts}{{6}{12}{Alert types raised by the state manager}{table.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Outage handling, timers and stay lifecycle}{12}{subsection.4.2}\protected@file@percent }
 \abx@aux@cite{0}{sqlalchemy20}
 \abx@aux@segm{0}{0}{sqlalchemy20}
 \abx@aux@cite{0}{alembic_docs}
 \abx@aux@segm{0}{0}{alembic_docs}
+\abx@aux@cite{0}{postgresql_docs}
+\abx@aux@segm{0}{0}{postgresql_docs}
+\abx@aux@cite{0}{hivemq_public}
+\abx@aux@segm{0}{0}{hivemq_public}
+\abx@aux@cite{0}{oasis2014mqtt}
+\abx@aux@segm{0}{0}{oasis2014mqtt}
+\abx@aux@cite{0}{paho_mqtt}
+\abx@aux@segm{0}{0}{paho_mqtt}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Data Persistence and Session Management}{18}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Database Schema}{18}{subsection.6.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Fields of a parking session record.}}{18}{table.caption.16}\protected@file@percent }
-\newlabel{tab:schema-sessions}{{7}{18}{Fields of a parking session record}{table.caption.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Fields of an event record, indexed on occurrence time and event type.}}{18}{table.caption.17}\protected@file@percent }
-\newlabel{tab:schema-events}{{8}{18}{Fields of an event record, indexed on occurrence time and event type}{table.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Session database and duration arithmetic}{13}{subsection.4.3}\protected@file@percent }
+\newlabel{eq:duration}{{5}{13}{Session database and duration arithmetic}{equation.5}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Session Duration Arithmetic}{19}{subsection.6.2}\protected@file@percent }
-\newlabel{eq:duration}{{5}{19}{Session Duration Arithmetic}{equation.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Deployment, Recovery and Export}{19}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}MQTT topic contract and firmware behaviour}{14}{subsection.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces MQTT topic contract shared by the laptop, board and browser.}}{14}{table.caption.11}\protected@file@percent }
+\newlabel{tab:mqtt-topics}{{7}{14}{MQTT topic contract shared by the laptop, board and browser}{table.caption.11}{}}
 \abx@aux@cite{0}{flask_docs}
 \abx@aux@segm{0}{0}{flask_docs}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Web Dashboard and REST Interface}{20}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Dashboard Layout}{20}{subsection.7.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces HTTP endpoints exposed by the web application.}}{20}{table.caption.19}\protected@file@percent }
-\newlabel{tab:api-routes}{{9}{20}{HTTP endpoints exposed by the web application}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Two Update Channels}{20}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Security and deployment exposure}{15}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Dashboard}{15}{subsection.4.6}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Frame Annotation}{21}{subsection.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Dashboard during an offline replay of collected lot views through the real detection, debounce, MQTT-publish and storage stack. ESP32 shows offline because no board was attached; the SQLite fallback is visible and the MQTT badge shows connecting at the captured moment.}}{16}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:dashboard}{{5}{16}{Dashboard during an offline replay of collected lot views through the real detection, debounce, MQTT-publish and storage stack. ESP32 shows offline because no board was attached; the SQLite fallback is visible and the MQTT badge shows connecting at the captured moment}{figure.caption.12}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Verification and Testing}{22}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Automated Test Suite}{22}{subsection.8.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Automated test groups and their coverage.}}{22}{table.caption.20}\protected@file@percent }
-\newlabel{tab:tests}{{10}{22}{Automated test groups and their coverage}{table.caption.20}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Evaluation}{17}{section.5}\protected@file@percent }
+\newlabel{sec:evaluation}{{5}{17}{Evaluation}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Scope and method}{17}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Automated tests}{17}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Automated test groups and coverage (32 tests).}}{17}{table.caption.13}\protected@file@percent }
+\newlabel{tab:tests}{{8}{17}{Automated test groups and coverage (32 tests)}{table.caption.13}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Object Detector Validation}{23}{subsection.8.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Validation metrics reported by the supplied training run.}}{23}{table.caption.21}\protected@file@percent }
-\newlabel{tab:yolo-metrics}{{11}{23}{Validation metrics reported by the supplied training run}{table.caption.21}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed.}}{23}{figure.caption.22}\protected@file@percent }
-\newlabel{fig:val-pred}{{4}{23}{Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed}{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Detector validation and temporal leakage}{18}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Validation metrics exported for the supplied training run.}}{18}{table.caption.14}\protected@file@percent }
+\newlabel{tab:yolo-metrics}{{9}{18}{Validation metrics exported for the supplied training run}{table.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Training curves reconstructed from the exported epoch log of the supplied detector run. The left panel shows precision, recall and mAP; the right panel shows train and validation box regression loss. The vertical line marks the best checkpoint at epoch 36.}}{18}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:training-curves}{{6}{18}{Training curves reconstructed from the exported epoch log of the supplied detector run. The left panel shows precision, recall and mAP; the right panel shows train and validation box regression loss. The vertical line marks the best checkpoint at epoch 36}{figure.caption.15}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Real-Time Processing Throughput}{24}{subsection.8.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames.}}{24}{table.caption.23}\protected@file@percent }
-\newlabel{tab:throughput}{{12}{24}{Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames}{table.caption.23}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Physical Demonstration Checks}{24}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Reference versus YOLO behaviour on collected frames}{19}{subsection.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Same collected frame processed by both detectors. Left: reference-image difference marks all four bays occupied with changed-pixel scores 67--81\%. Right: YOLO finds no car boxes and marks all bays free. This frame contains only non-car objects, illustrating the distractors that reference differencing mistakes for vehicles and that the detector was designed to reject.}}{19}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:detector-comparison}{{7}{19}{Same collected frame processed by both detectors. Left: reference-image difference marks all four bays occupied with changed-pixel scores 67--81\%. Right: YOLO finds no car boxes and marks all bays free. This frame contains only non-car objects, illustrating the distractors that reference differencing mistakes for vehicles and that the detector was designed to reject}{figure.caption.16}{}}
 \def\@LN@column{1}
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Physical demonstration checks and the measurements to record.}}{25}{table.caption.24}\protected@file@percent }
-\newlabel{tab:demo-checks}{{13}{25}{Physical demonstration checks and the measurements to record}{table.caption.24}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.5}Bring-Up and Calibration Tools}{25}{subsection.8.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Helper tools used during bring-up and calibration.}}{25}{table.caption.25}\protected@file@percent }
-\newlabel{tab:tools}{{14}{25}{Helper tools used during bring-up and calibration}{table.caption.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces YOLO11n at confidence 0.5 on a collected four-car frame from the training-domain image set. Four boxes with confidences 0.87--0.89 correspond to four occupied bays; red overlays mark the occupied bay decisions. This illustrative frame is not part of an independent test session.}}{20}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:yolo-positive}{{8}{20}{YOLO11n at confidence 0.5 on a collected four-car frame from the training-domain image set. Four boxes with confidences 0.87--0.89 correspond to four occupied bays; red overlays mark the occupied bay decisions. This illustrative frame is not part of an independent test session}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Processing throughput}{20}{subsection.5.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Single-run CPU timing on an Apple M1 development laptop with four PyTorch threads.}}{20}{table.caption.18}\protected@file@percent }
+\newlabel{tab:throughput}{{10}{20}{Single-run CPU timing on an Apple M1 development laptop with four PyTorch threads}{table.caption.18}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion and Limitations}{26}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Hardware validation gap}{21}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:hardware-gap}{{5.6}{21}{Hardware validation gap}{subsection.5.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Replay integration check}{21}{subsection.5.7}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{27}{section.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion and Limitations}{22}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{6}{22}{Discussion and Limitations}{section.6}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{References}{28}{section.10}\protected@file@percent }
-\abx@aux@read@bbl@mdfivesum{3BAEFEB741EDF5084690C8E613ABCAA7}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{24}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{24}{Conclusion}{section.7}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{References}{25}{section.7}\protected@file@percent }
+\abx@aux@read@bbl@mdfivesum{0F5E24F30559CFE6EEC3154188A53F45}
+\abx@aux@defaultrefcontext{0}{bradski2000opencv}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{garrido2014aruco}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{oasis2014mqtt}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{redmon2016yolo}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{diazogas2020survey}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{ultralytics_yolo11}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{ditta2025anpr}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{alembic_docs}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{sqlalchemy20}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{paho_mqtt}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{espressif_esp32s3}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{hivemq_public}{ynt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{postgresql_docs}{ynt/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{flask_docs}{ynt/global//global/global/global}
 \xdef \mintedoldcachechecksum{\detokenize{\minted@cachechecksum }}
-\gdef \@abspage@last{29}
+\gdef \@abspage@last{26}

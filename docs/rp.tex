@@ -148,35 +148,19 @@
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
 \setlength{\emergencystretch}{3em}
-This report presents Smart Parking Vision, a four-bay tabletop parking monitor built as an Internet of Things prototype. A smartphone running Iriun or DroidCam acts as the overhead camera, while a laptop without a graphics processor performs all image processing, stores records, runs a web dashboard and exchanges messages with the rest of the system. Four printed square markers around the parking lot define a perspective transformation onto a fixed 800 by 400 top-down view, so four rectangular bay regions remain valid when the camera is moved. The system can estimate bay occupancy in two interchangeable ways: by comparing the live view with an empty-lot reference photograph, or by running a lightweight YOLO11n object detector on the central processor. A one-second debounce filter suppresses spurious changes before a confirmed bay state is announced. Confirmed states travel as a four-character payload over the public HiveMQ MQTT broker to an ESP32-S3-N16R8 board that drives four light-emitting diodes, one per bay, and to a Vietnamese browser dashboard that combines a live video stream with real-time broker updates. Parking stays and system events are stored in PostgreSQL, locally through Docker or remotely through Neon, with a SQLite fallback, pause accounting during camera outages, and timer closure on shutdown or crash recovery. The project includes trained weight files and an empty-lot reference photograph. On the supplied validation split the fine-tuned single-class YOLO11n detector reports precision 0.9993, recall 1.0000 and mean average precision at an intersection-over-union threshold of 0.5 of 1.0000, and a processor-only throughput check on an Apple M1 laptop processed warped frames at about 19.7 per second, well above the configured five analyses per second. Physical indicator checks and end-to-end timing on the demonstration hardware remain to be recorded.
+This report evaluates Smart Parking Vision, a four-bay Internet of Things prototype that uses a smartphone camera, a CPU-only laptop, an MQTT broker, an ESP32-S3 board with four indicator LEDs, a browser dashboard and a PostgreSQL/Neon session store. Four printed ArUco markers rectify the lot into an 800 by 400 top-down view. Two occupancy detectors are compared: empty-lot pixel differencing and a fine-tuned YOLO11n model. The report examines the architecture, concurrency, failure handling, security and cost relative to per-bay sensor alternatives, and tests the software at unit, component and system levels. On 27 car-free frames the reference detector marked 3.48 of four bays occupied on average while YOLO found no vehicle. However, the reported mAP@0.5 of 1.000 is not evidence of generalisation: the 45 validation frames lie a median of 2.75 seconds from the nearest training frame. On an Apple M1 CPU, YOLO inference averaged 35.1~ms per warped frame. Physical LED timing and end-to-end hardware behaviour were not measured.
 
 \newpage
-\tableofcontents
+{\setlength{\parskip}{0pt}%
+\tableofcontents}
 \newpage
 
 \section{Introduction}
-Smart parking is a practical setting for studying how sensing, embedded control, wireless messaging, data storage and user interfaces fit together in an Internet of Things system. Instead of placing a separate sensor in every parking bay, a single overhead camera can observe a whole row of bays at once. The computational work is done on a computer, the bay indicators are driven by a small microcontroller, and a web page lets the operator follow the lot from any browser. Smart Parking Vision applies this idea to a tabletop demonstrator with four side-by-side cardboard bays containing toy cars.
+Smart parking is a useful setting for studying how sensing, embedded control, wireless messaging, persistent storage and a user interface interact in an Internet of Things (IoT) system. A common approach places a sensor in every parking bay, so the cost and wiring grow with the number of bays. A camera looking at several bays at once concentrates the sensing hardware in one place, but it must then solve perspective distortion, scene clutter and the difference between a vehicle and any other change in the image.
 
-In the prototype, a smartphone mounted above the lot supplies the video. The laptop receives the video, identifies the four bays, decides which of them are occupied, and publishes the result. An ESP32-S3-N16R8 development board subscribes to those results and lights one light-emitting diode per bay. A browser dashboard shows the camera view, the detected states, the active parking timers, alerts and the history of past stays. Figure~\ref{fig:system-arch} summarises the data flow between the phone, the laptop, the message broker, the microcontroller, the database and the browser.
+Smart Parking Vision applies the camera-based approach to a tabletop demonstrator with four side-by-side bays made from light-brown corrugated cardboard and populated by toy cars. A smartphone above the lot supplies a video stream. A laptop without a dedicated graphics processor receives the stream, rectifies the scene, estimates bay occupancy, debounces the result, stores parking stays and serves a web dashboard. An ESP32-S3-N16R8 development board subscribes to the published bay states and drives one light-emitting diode (LED) per bay. A PostgreSQL database, run locally through Docker or hosted on Neon, stores the stay history, with a SQLite fallback when no database server is reachable. Figure~\ref{fig:system-arch} summarises the data flow.
 
-The project set out to achieve four goals:
-\begin{itemize}
-\item keep the geometry of the four bays independent of small changes in camera angle and position by using printed fiducial markers and perspective correction;
-\item provide two interchangeable occupancy detectors, a reference-image difference method and a small object detector, so the system can run either with a simple empty-lot photograph or with trained weights;
-\item keep bay states, device presence and operational alerts consistent between the laptop, the microcontroller and the browser over MQTT, while allowing the microcontroller to drive the indicator lights independently of the computer link;
-\item record every vehicle stay with a readable sequential identifier, arrival time, departure time and net duration, including pauses caused by camera outages, and freeze timers cleanly on shutdown or restart.
-\end{itemize}
-
-The rest of the report describes the hardware and architecture, the perspective correction and occupancy detection methods, the state and alert logic, the MQTT contract and firmware behaviour, the database design, the dashboard, the verification performed and the remaining limitations. The detector accuracy figures and processing rate in this report come from the supplied evaluation outputs and a processor-only benchmark; they are not measurements of the physical model lot. End-to-end latency between a real car arriving and an indicator changing is therefore left for the demonstration validation described in the final sections.
-
-\newpage
-\section{System Architecture and Hardware}
-\subsection{Functional Architecture}
-The system is organised into six cooperating parts. The smartphone provides the video stream. The laptop application performs image capture, perspective correction, detection, debouncing, storage and web serving. The MQTT broker relays slot states, device presence and alerts between the laptop, the board and the browser. The ESP32 drives the four bay indicator lights. The database keeps parking sessions and event records. The browser displays live video, status information, controls and history.
-
-Figure~\ref{fig:system-arch} shows the data flow. Frames move from the phone into the laptop. From the laptop, bay states and alerts go through the broker to the ESP32 and to the browser, while the browser also receives the video stream and queries status and history over HTTP. The laptop stores sessions in PostgreSQL. The microcontroller publishes its presence on the status topic, retained by the broker, so that the laptop and browser can show whether the board is online.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[font=\small]
@@ -197,67 +181,157 @@ Figure~\ref{fig:system-arch} shows the data flow. Frames move from the phone int
 \node[above, font=\scriptsize] at (15.2,1.9) {status, LWT};
 \end{tikzpicture}%
 }
-\caption{System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status.}
+\caption{System data flow. Solid arrows carry video, commands and state; the dashed arrow carries the retained ESP32 presence status. The laptop also publishes its own retained presence on a separate status topic.}
 \label{fig:system-arch}
 \end{figure}
 
-\subsection{Software Structure and Concurrency}
-All laptop-side functions run inside one Python process. On startup the process can be given the camera source, network host and port, detector mode and whether MQTT is enabled. The process also registers clean-shutdown handlers for the keyboard interrupt and termination signals, and a handler that runs when the program exits normally.
+The project pursued four objectives:
+\begin{itemize}
+\item make the bay geometry independent of small camera movements by placing printed fiducial markers around the lot and applying perspective correction;
+\item provide two interchangeable occupancy detectors, one using an empty-lot reference photograph and one using a small trained object detector;
+\item keep bay states and device presence consistent across the laptop, microcontroller and browser over MQTT, including clear behaviour when a node disappears;
+\item record each vehicle stay with a sequential identifier, arrival and departure times and a net duration that excludes unobserved outages, and preserve timers through clean shutdowns and crashes.
+\end{itemize}
 
-Three activities are deliberately decoupled so that a slow or busy part of the system cannot stall the others. A camera capture thread reads frames from the phone as fast as the device delivers them. A detection worker thread takes the newest available frame, corrects its perspective, runs the active detector and updates the state at a configurable rate of five analysis passes per second by default. Each connected browser receives a separately generated video stream from a Flask request thread, which encodes one JPEG image roughly every 0.04 seconds, or about 25 frames per second, regardless of the detection rate. The latest corrected frame, the latest detection result, the confirmed bay states and the configuration are protected by a single lock, and frames are copied before they are handed to a consumer. Because detection runs on the latest frame rather than on every camera frame, capture and video streaming remain responsive while analysis runs at a lower rate.
+The contribution of this report is not only a description of the implementation. It evaluates the design against alternative sensing approaches, quantifies how the two detectors behave on the collected image set, examines whether the reported detector accuracy is trustworthy, measures software processing time, and identifies the hardware validation still missing. Section~\ref{sec:architecture} covers requirements, architecture, concurrency, hardware and design alternatives. Sections~\ref{sec:vision} and~\ref{sec:state} describe the vision pipeline and the state, communication and persistence layers. Section~\ref{sec:evaluation} presents the evaluation, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.
 
-Turning off the web framework's automatic code reloader is important for this design. The reloader starts a second process, and at startup the session store closes any parking sessions it finds still open, treating them as leftovers from a crash. A second process would therefore terminate the sessions of the process that was already running.
+\newpage
+\section{System Architecture and Hardware}
+\label{sec:architecture}
+\subsection{Requirements and design targets}
+The demonstrator was designed around four functional requirements: detect vehicle presence in four marked bays; publish stable bay states to a local indicator node and a browser; persist vehicle stays and alert history; and tolerate temporary loss of the camera, markers or network without corrupting timers. Non-functional targets were a detection rate of five analyses per second, a debounce interval of one second, smooth video preview independent of the detection rate, and a two-second target from a visible bay change to an indicator change. The two-second figure was a design target for the demonstration, not a requirement supplied by an external standard, and it is checked later against software measurements only.
 
-\subsection{Hardware Components}
-Table~\ref{tab:bom} lists the hardware needed for the demonstration. Each indicator light-emitting diode is connected in series with a resistor between a general-purpose input/output pin and the common ground, with the anode toward the pin. A logic high turns the light on to mean that the bay is free; a logic low turns it off to mean that the bay is occupied. The series resistor limits the current; values between 220 and 330 ohms are appropriate. The microcontroller can run from a charger or power bank after it has been programmed, so it does not depend on the laptop's USB connection for power or operation.
+\subsection{Node roles and sender/receiver behaviour}
+Table~\ref{tab:node-roles} lists what each node sends and receives. This split is deliberate: the camera produces frames only, the laptop owns all inference and business logic, the broker decouples state distribution, the microcontroller owns the physical outputs, and the browser is a client of both the video stream and the MQTT/topic interface. The database is written only by the laptop.
 
-\begin{table}[H]
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Receiver and sender behaviour of each node.}
+\label{tab:node-roles}
+\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{4.2cm}X@{}}
+\toprule
+\textbf{Node} & \textbf{Receives} & \textbf{Sends or publishes} \\
+\midrule
+Phone camera & No application data & Raw video frames to the laptop over USB or HTTP. \\
+Laptop application & Camera frames; MQTT broker messages; HTTP requests & MQTT retained bay states, alerts and its own presence; MJPEG video and HTTP status/history to browsers; database queries. \\
+MQTT broker & Publisher messages and subscriptions & Retained slot, laptop and board status messages; alerts to subscribers; last-will messages on abnormal disconnect. \\
+ESP32-S3 board & Retained bay state; laptop presence; valid control payloads & Four GPIO outputs to LEDs; retained ``online'' presence heartbeat every five seconds and an ``offline'' last will. \\
+Browser dashboard & MJPEG stream; MQTT updates over secure WebSocket; HTTP status and session responses & Read requests and write requests such as threshold changes (token-protected when a token is configured). \\
+Database & SQL statements from the laptop & Persisted session/event rows, sequence counters and summary results. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Concurrency and process structure}
+All laptop-side functions run in one Python process, with separate concurrent activities so that a slow stage cannot block the rest. A camera capture thread continuously reads frames and keeps only the latest successful frame. A detection worker samples that newest frame at the configured rate, applies perspective correction, runs the active detector and updates bay state and alerts. A separate MQTT network loop handles broker traffic, while a presence-heartbeat thread publishes the laptop's retained online status every five seconds. The Flask web application serves the page and status endpoints, and each video viewer occupies a request thread that encodes one JPEG frame roughly every 40~ms, or about 25 frames per second, independently of the detection rate.
+
+Sampling the newest camera frame instead of queueing every frame bounds memory and latency when detection is slower than capture. A single lock protects the latest warped frame, detection result, confirmed bay states and detector configuration; frames are copied before they cross a thread boundary. This design avoids bottlenecks but also means that a detector occasionally misses frames when inference takes longer than the sampling interval. On the evaluated laptop the measured inference time stayed well below the interval, so the configured five analyses per second was sustained.
+
+The browser receives updates through two channels rather than a single streaming protocol. The MQTT client library connects directly to the broker over a TLS WebSocket, so a slot-state, alert or presence message is handled as soon as the broker delivers it. A 1.5-second status poll supplies information that MQTT does not carry, such as visible marker count, camera frame rate, signal scores, active alerts and session tables, while a one-second local timer advances elapsed-time displays. This is not a WebSocket application server; the web framework is Flask and the push path is MQTT over WebSocket. Polling keeps the design simple, but every open dashboard repeats the status query, and the summary query scans up to 5000 sessions, so polling cost grows with the number of viewers and stored history.
+
+\subsection{Hardware and physical arrangement}
+Table~\ref{tab:bom} lists the demonstrator hardware. The lot is light-brown corrugated cardboard marked by hand into four adjacent bays of slightly different width; the calibrated bay rectangles on the rectified canvas are 108, 106, 104 and 102 pixels wide, so the bays are not geometrically equal in software. Four printed markers of the ArUco $4\times4$ dictionary with 50 identifiers are fixed outside the bays, where cars should not cover them. The smartphone camera is mounted at an elevation of $45^{\circ}$ or steeper. The ESP32-S3 board drives four LEDs through series resistors; Table~\ref{tab:pinout} gives the GPIO mapping and Figure~\ref{fig:wiring} shows the electrical path. LED on means free (payload character 1) and LED off means occupied (payload character 0). A distinct fault pattern distinguishes a network or laptop failure from a fully occupied lot.
+
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Hardware required by the demonstration.}
 \label{tab:bom}
-\begin{tabularx}{\textwidth}{@{}P{3.1cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}P{2.9cm}X@{}}
 \toprule
 \textbf{Component} & \textbf{Role and configuration} \\
 \midrule
-Camera & Smartphone running Iriun or DroidCam as a webcam, mounted at $45^{\circ}$ or steeper above the lot. It is selected either by an integer device index (0 in the active configuration) or by a stream address. \\
-Processing unit & Laptop without a dedicated graphics processor, running the vision pipeline, optional central-processor inference, the web server and the MQTT client. \\
-Microcontroller & ESP32-S3-N16R8 development board, programmed through its USB serial connection. It needs a 2.4~GHz Wi-Fi network and can operate from a charger or power bank once programmed. \\
-Bay indicators & Four light-emitting diodes, each with a 220 to 330 ohm series resistor on a breadboard; all cathodes connect to one ground pin of the board. \\
-Parking lot & Matte dark cardboard divided into four equal bays, with toy cars as vehicles. \\
-Perspective markers & Four printed markers of the $4\times4$ ArUco dictionary family with 50 identifiers, each surrounded by a white quiet zone and placed outside the bays: identifier 0 at top left, 1 at top right, 2 at bottom right and 3 at bottom left. \\
+Camera & Smartphone running Iriun or DroidCam as a webcam, mounted at $45^{\circ}$ or steeper above the lot. Selected by a device index (0 in the active configuration) or a stream address. \\
+Processing unit & Laptop without a dedicated graphics processor, running capture, vision, optional CPU inference, MQTT client and the Flask web server. \\
+Microcontroller & ESP32-S3-N16R8 development board~\cite{espressif_esp32s3}, programmed through USB, operating on a 2.4~GHz Wi-Fi network and powered from a charger or power bank once programmed. \\
+Bay indicators & Four LEDs, each with a 220 to 330~$\Omega$ series resistor on a breadboard, sharing the board ground. \\
+Parking lot & Light-brown corrugated cardboard with four adjacent marked bays and toy cars as vehicles. \\
+Perspective markers & Four printed 4-by-4 ArUco markers (identifiers 0--3) with white quiet zones, placed outside the bays: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The firmware assigns the four bays to GPIO pins 16, 17, 18 and 8. Slot 4 uses GPIO 8 rather than GPIO 19 so that all four pins lie on one adjacent row of the board and the native USB data pins are avoided. Table~\ref{tab:pinout} gives the complete mapping. The same wiring is used by the dedicated LED test program and by the main parking firmware.
-
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{GPIO mapping used by both firmware programs.}
+\caption{GPIO mapping and LED logic used by the firmware.}
 \label{tab:pinout}
-\begin{tabularx}{\textwidth}{@{}P{1.8cm}P{1.5cm}P{5.5cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}P{1.5cm}P{1.5cm}P{6.2cm}X@{}}
 \toprule
 \textbf{Bay} & \textbf{GPIO} & \textbf{Electrical path} & \textbf{Logic} \\
 \midrule
-Slot 1 & 16 & GPIO, resistor, LED anode, LED cathode, ground & On when free, off when occupied \\
-Slot 2 & 17 & GPIO, resistor, LED anode, LED cathode, ground & On when free, off when occupied \\
-Slot 3 & 18 & GPIO, resistor, LED anode, LED cathode, ground & On when free, off when occupied \\
-Slot 4 & 8  & GPIO, resistor, LED anode, LED cathode, ground & On when free, off when occupied \\
+1 & 16 & GPIO, 220--330~$\Omega$ resistor, LED anode to cathode, ground & On when free, off when occupied \\
+2 & 17 & GPIO, resistor, LED, ground & On when free, off when occupied \\
+3 & 18 & GPIO, resistor, LED, ground & On when free, off when occupied \\
+4 & 8  & GPIO, resistor, LED, ground & On when free, off when occupied \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Operating Parameters}
-Table~\ref{tab:params} compares the default values with the values in the active configuration. Two differences matter for a first run. The active configuration selects the object detector with a model name intended for a custom-trained weight file, whereas the default selects the simpler reference-image method. The bay rectangles in the active configuration also describe a wider set of bays on the 800 by 400 canvas than the defaults, matching the cardboard layout used for the demonstration.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,scale=1.28,transform shape]
+% Controller
+\node[draw, rounded corners=2pt, minimum width=2.25cm, minimum height=4.05cm, align=center, fill=SfmBlue!8] (esp) at (0,0) {ESP32-S3\\[1mm]{\scriptsize 3.3~V logic}};
+% Four identical output rows: GPIO -> series resistor -> LED -> common ground bus
+\foreach \i/\pin/\y in {1/16/1.35, 2/17/0.45, 3/18/-0.45, 4/8/-1.35} {
+  \draw[thick] (1.13,\y) -- (3.14,\y);
+  \node[font=\scriptsize, anchor=south west] at (1.20,\y+0.06) {GPIO \pin};
+  \node[draw, rounded corners=1pt, minimum width=0.82cm, minimum height=0.34cm, font=\scriptsize, fill=white] (r\i) at (3.55,\y) {R\i};
+  \draw[thick] (3.96,\y) -- (4.70,\y);
+  \node[draw, rounded corners=1pt, minimum width=0.88cm, minimum height=0.48cm, font=\scriptsize, fill=SfmOrange!25] (d\i) at (5.14,\y) {LED\i};
+  \draw[thick] (5.58,\y) -- (6.32,\y);
+  \fill (6.32,\y) circle (1.2pt);
+}
+% Common cathode bus and ground symbol
+\draw[thick] (6.32,1.35) -- (6.32,-2.02);
+\draw[thick] (6.00,-2.02) -- (6.64,-2.02);
+\draw[thick] (6.09,-2.14) -- (6.55,-2.14);
+\draw[thick] (6.18,-2.26) -- (6.46,-2.26);
+\node[font=\scriptsize, anchor=north] at (6.32,-2.34) {GND};
+\end{tikzpicture}
+\caption{LED wiring schematic. Each GPIO drives one LED through a 220--330~$\Omega$ resistor to the common ground. The firmware drives a pin high for a free bay and low for an occupied bay, and blinks all four LEDs together at 500~ms intervals when the network, broker, laptop heartbeat or initial slot state is unavailable.}
+\label{fig:wiring}
+\end{figure}
 
-\begin{table}[H]
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.40\textwidth]{fig_markers.png}
+\caption{Printable A4 sheet of the four ArUco markers (dictionary $4\times4\_50$, identifiers 0--3) mounted around the lot, with white quiet zones and a position label on each marker.}
+\label{fig:markers}
+\end{figure}
+
+\subsection{Design alternatives and cost}
+A camera-based bay monitor is one point in a design space. Table~\ref{tab:alternatives} compares three approaches found in smart-parking practice: per-bay sensors such as ultrasonic or infrared detectors, automatic number-plate recognition (ANPR), and overhead camera occupancy detection. The comparison is qualitative because component prices vary with market and quantity; the relevant cost driver is how hardware, installation and failure points scale with the number of bays.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparison of smart-parking sensing approaches.}
+\label{tab:alternatives}
+\begin{tabularx}{\textwidth}{@{}P{2.8cm}P{3.5cm}XX@{}}
+\toprule
+\textbf{Approach} & \textbf{Hardware per bay} & \textbf{Strengths} & \textbf{Weaknesses} \\
+\midrule
+Per-bay ultrasonic or infrared sensor & At least one sensor, wiring and often a local node per bay & Direct presence measurement per bay; little scene dependence; unaffected by vehicle height projection & Cost, wiring and failure points scale with bays; limited vehicle identity; surface and mounting sensitivity; not evaluated here. \\
+ANPR camera & One camera per lane/bay or shared entry/exit cameras, plus recognition pipeline & Identifies vehicles and supports billing or access control & Higher computation and privacy burden; depends on plate visibility and lighting; usually needs entry/exit geometry, not just bay occupancy. \\
+Overhead camera with fixed markers (this prototype) & No sensor per bay; one camera, printed markers and one edge node for the whole lot & Low marginal hardware cost per bay; visual evidence and bounding boxes; one node can cover several bays & Perspective and occlusion; lighting changes; marker visibility; fixed bay count and manual calibration in this implementation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Surveys of smart parking systems show that these families coexist because they optimise different constraints~\cite{diazogas2020survey}. A per-bay sensor is attractive when each bay is an independent retrofit and the number of bays is small, because it avoids camera calibration and can detect a vehicle even when a tall body would project into a neighbouring bay in an oblique view. Its cost, however, is linear in the number of bays. ANPR systems add identity and billing capability, as recent IoT parking work demonstrates~\cite{ditta2025anpr}, at the cost of higher computation and privacy requirements. The camera approach used here keeps hardware cost and wiring nearly constant as bays are added, at the price of centralised computation and geometric assumptions. For a four-bay tabletop prototype, the camera also gives an interpretable image stream and dashboard view, which a binary per-bay sensor does not. The main risk is that all four bays depend on one camera, one set of markers and one laptop.
+
+\subsection{Operating parameters}
+Table~\ref{tab:params} compares the software defaults with the active demonstration configuration. The most consequential difference is the detector mode: the default is the reference-image method, while the active configuration uses a custom-trained YOLO11n model. The active bay rectangles are also shifted to the right and are narrower than the defaults. Their union spans $x=200$ to $644$ (444 pixels, 55.5\% of the canvas width) and $y=88$ to $330$ (242 pixels), whereas the default rectangles span $x=55$ to $745$ (690 pixels) and $y=70$ to $330$ (260 pixels). The smaller active span reflects the observed cardboard layout rather than a wider field of view.
+
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Default values compared with the active configuration.}
 \label{tab:params}
-\begin{tabularx}{\textwidth}{@{}P{6.1cm}P{4.4cm}P{4.3cm}@{}}
+\begin{tabularx}{\textwidth}{@{}P{6.1cm}P{4.3cm}P{4.2cm}@{}}
 \toprule
 \textbf{Parameter} & \textbf{Default} & \textbf{Active configuration} \\
 \midrule
@@ -269,459 +343,212 @@ Slot 1 rectangle (x, y, width, height) & [55, 70, 155, 260] & [200, 88, 108, 242
 Slot 2 rectangle & [230, 70, 155, 260] & [316, 88, 106, 242] \\
 Slot 3 rectangle & [415, 70, 155, 260] & [430, 88, 104, 242] \\
 Slot 4 rectangle & [590, 70, 155, 260] & [542, 88, 102, 242] \\
-Detector mode & Reference & YOLO \\
-Difference threshold & 30 & 30 \\
-Occupancy ratio threshold & 0.14 & 0.14 \\
+Detector mode & Reference & YOLO11n \\
+Difference threshold ($\tau_d$) & 30 & 30 \\
+Occupancy ratio threshold ($\rho$) & 0.14 & 0.14 \\
 Straddling ratio threshold & 0.20 & 0.20 \\
 Debounce interval & 1.0~s & 1.0~s \\
 Detection rate & 5.0 per second & 5.0 per second \\
-Object detector weights & Standard YOLO11n weight file & Custom pretrained weight file \\
-Object detector confidence & 0.25 & 0.50 \\
-Camera-lost policy & Pause and timeout & Pause and timeout \\
-Camera-lost timeout & 30.0~s & 30.0~s \\
-Heartbeat interval & 5.0~s & 5.0~s \\
+Detector confidence & 0.25 & 0.50 \\
+Camera-lost policy / timeout & Pause and time out / 30~s & Pause and time out / 30~s \\
+Sustained marker-loss grace / timeout & 2~s / 30~s & 2~s / 30~s \\
+Session heartbeat / recovery staleness & 5~s / 15~s & 5~s / 15~s \\
+Web bind address & 127.0.0.1 & 127.0.0.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \newpage
-\section{Computer Vision Pipeline}
-\subsection{Frame Acquisition and Reconnection}
-The camera source may be specified either as an integer device index, such as 0, or as a stream address. On Windows an integer source is opened through the DirectShow backend; on other systems and for stream addresses the default backend is used. Once the stream is open, the application requests a frame size of 1280 by 720 and sets the capture buffer to one frame so that old frames do not accumulate. The capture thread runs continuously and keeps only the most recent successful frame.
+\section{Vision Pipeline}
+\label{sec:vision}
+\subsection{Frame acquisition and reconnection}
+The camera source is selected either by an integer device index or by a stream address. On Windows an integer source uses the DirectShow backend; other cases use OpenCV's default backend~\cite{bradski2000opencv}. Once open, capture is configured for 1280 by 720 frames and a one-frame buffer, so old frames do not accumulate. A failed read increments a failure counter and waits 50~ms; only after 15 consecutive failures is the stream released and marked disconnected. The capture thread then waits the configured two-second reconnect interval and tries to reopen the source. Independently, the frame provider compares the age of the last good frame with the larger of 2.5~seconds and the reconnect interval plus one second; a stream silent for three seconds is reported as disconnected even if the operating system still holds the handle. Measured frame rate is smoothed as $0.9$ times the previous value plus $0.1$ times the new rate, so one slow frame does not cause a large display jump. The capture logic is deliberately tolerant of brief read glitches, but the 15-failure window means a short burst of bad frames can leave the UI unchanged for roughly one to two seconds before the stream is declared disconnected.
 
-The capture loop is deliberately patient about temporary failures. A failed read increments a failure counter and waits 50~ms; only after 15 consecutive failures does the thread consider the stream disconnected, release the handle, wait for the configured reconnect interval of two seconds and attempt to reopen the source. On top of this, the frame provider checks the age of the last good frame. If the newest frame is older than the larger of 2.5 seconds and the reconnect interval plus one second, which is 3.0 seconds with the default interval, the stream is reported as disconnected with a frame rate of zero even if the operating system still regards the handle as open. The reported frame rate is smoothed using 0.9 times the previous value plus 0.1 times the newly measured rate, preventing a single slow frame from causing a large jump. The capture logic is summarised below.
-
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-open configured camera source
-request 1280 x 720 and a capture buffer of one frame
-repeat:
-    if stream is closed or marked disconnected:
-        wait reconnect interval, then try to reopen
-        continue
-    read next frame
-    if the read fails:
-        increment failure counter and wait 0.05 s
-        if failures reach 15:
-            release the stream and mark it disconnected
-    else:
-        reset failure counter
-        store a copy of the frame as the latest frame
-        update measured frame rate
-    smoothed rate = 0.9 * previous rate + 0.1 * measured rate
-\end{lstlisting}
-\end{figure}
-
-\subsection{Perspective Correction with Fiducial Markers}
-A camera mounted above the lot rarely looks straight down, so the four bays appear as irregular quadrilaterals that depend on the camera position. To remove this dependency, four printed ArUco markers~\cite{garrido2014aruco} of the 50-identifier $4\times4$ dictionary are placed on the ground around the outside of the bays, where toy cars cannot cover them. The system detects the markers in each raw camera frame using 4-by-4 binary marker detection with sub-pixel corner refinement. For each required identifier the four detected corners are averaged to obtain a stable marker centre.
-
-Once all four centres are available, the system computes the homography matrix $\mathbf{H}$ that maps those four ground points onto the four corners of the fixed warped canvas of width $W$ and height $H$:
+\subsection{Perspective correction and its assumptions}
+Because an overhead camera is rarely perpendicular to the lot, the four bays appear as perspective-distorted quadrilaterals that move when the camera is bumped. Four printed ArUco markers~\cite{garrido2014aruco}, identifiers 0 to 3, are placed outside the bays. In each raw frame the system detects all markers of the $4\times4$ dictionary, averages the four detected corners of each required marker to obtain a centre, and computes a homography from those four centres to the corners of a fixed canvas of width $W_c=800$ and height $H_c=400$:
 \begin{equation}
 \mathbf{H} \;=\; \operatorname{perspective}\!\left(
 \begin{bmatrix}\mathbf{p}_0\\ \mathbf{p}_1\\ \mathbf{p}_2\\ \mathbf{p}_3\end{bmatrix},
-\begin{bmatrix}0 & 0\\ W-1 & 0\\ W-1 & H-1\\ 0 & H-1\end{bmatrix}\right),
+\begin{bmatrix}0 & 0\\ W_c-1 & 0\\ W_c-1 & H_c-1\\ 0 & H_c-1\end{bmatrix}\right),
 \qquad
-\mathbf{p}_k \;=\; \frac{1}{4}\sum_{j=1}^{4}\mathbf{c}_{k,j},
+\mathbf{p}_k \;=\; \frac{1}{4}\sum_{j=1}^{4}\mathbf{c}_{k,j}.
 \label{eq:homography}
 \end{equation}
-where $\mathbf{c}_{k,j}$ are the detected image corners of marker $k$ and $(W,H)$ is 800 by 400. This mapping is recomputed from every analysed raw frame, so the top-down view stays aligned even if the phone is bumped or nudged. The four bay rectangles are stored in the coordinates of this warped canvas. If one or more markers are missing, for example because a hand or object covers one, the system does not produce a new warped frame; it reports which identifiers are missing, and the state logic keeps the last confirmed bay states unchanged.
+Here $\mathbf{p}_k$ is the centre of marker $k$ in raw image coordinates and $\mathbf{c}_{k,j}$ are its four detected corners. The homography is recomputed for every analysed frame, so a small camera movement is compensated without recalibration. If any required marker is missing, no new warped frame is produced; the state logic keeps the last confirmed bay states while the marker condition is reported.
 
-Figure~\ref{fig:aruco-sheet} shows the printable A4 marker sheet produced for the project. Each marker is rendered at 500 pixels inside a 100-pixel white quiet zone with an additional 70-pixel label band, and the four markers are also arranged on a single A4 page for printing.
+Three assumptions limit this geometry. First, the homography is valid only for points on the marker plane (the ground). A toy car roof is several centimetres above that plane, so at a $45^{\circ}$ camera elevation the roof projects further from the camera than the wheels, and part of a tall object can appear shifted toward a neighbouring bay. This is one reason the system includes straddling detection and aggregate bay overlap rules, but those rules are heuristic rather than a full 3D correction. Second, recomputing the warp independently on every frame without temporal smoothing or sanity checks such as reprojected marker error, polygon convexity or area-ratio bounds makes the geometry brittle to a single bad marker detection. Third, the canvas aspect ratio is chosen as 2:1 by configuration, close to the active bay span of about 1.8:1, and the target corners are image corners rather than a measured physical rectangle. The mapping therefore scales the marker rectangle anisotropically to fill the canvas rather than preserving measured physical proportions. This does not change bay identity, but pixel distances are not isotropic and cannot be converted to metres without an external scale measurement.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.62\textwidth]{../Smart_Parking_Vision-main/aruco_markers/aruco_print_sheet_A4.png}
-\caption{Printable A4 sheet of the four markers, identified by number 0 to 3. The markers are mounted outside the four bays so that vehicles cannot obscure them.}
-\label{fig:aruco-sheet}
-\end{figure}
+The system was evaluated under synthetic camera movement to isolate the rectification maths from hardware effects. A planar test scene containing the four markers and coloured features was projected through a pinhole camera at elevations of $90^{\circ}$, $60^{\circ}$ and $45^{\circ}$, each at three lateral offsets ($-0.12$, 0 and $+0.12$~m). The implemented detector and warper recovered all four markers and produced a canvas in all nine cases. Compared with the ground-truth top-down scene over the interior region, mean absolute pixel error was 0.39 gray levels at $90^{\circ}$, 1.07 at $60^{\circ}$ and 1.23 at $45^{\circ}$; the largest feature-centroid error was 0.24 pixels at $90^{\circ}$ and about 2.0 pixels at $60^{\circ}$ and $45^{\circ}$. These numbers show that the homography and marker-centre averaging are numerically sound on exact planar synthetic views. They do not reproduce lens distortion, marker blur, vehicle height parallax or the real phone mount, so they complement rather than replace physical movement tests.
 
-The perspective correction procedure can be summarised as follows.
+\subsection{Common detector output}
+Both detectors return the same interface: for each bay, an occupancy flag and a signal score (the changed-pixel fraction for the reference detector and the highest box confidence for YOLO), a list of adjacent straddling pairs, a readiness flag with a status message, and optional boxes with class and confidence for drawing. The state manager consumes only this common output, which allows the active detector to be switched while the server is running without changing the state, storage or messaging layers. If the object-detector weights are missing, the switch is still stored but the detector reports that it is not ready, allowing the camera stream, dashboard and database to remain operational.
 
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-detect all markers of the configured dictionary in the raw frame
-for each required marker number k in 0..3:
-    if marker k is not found:
-        add k to the missing list
-    else:
-        centre[k] = average of the four detected corners
-if the missing list is not empty:
-    report the missing identifiers and return no warped frame
-target corners = (0,0), (W-1,0), (W-1,H-1), (0,H-1)
-H = perspective transform from centre[0..3] to the target corners
-return the camera frame warped with H onto the W x H canvas
-\end{lstlisting}
-\end{figure}
-
-\subsection{Common Detector Output}
-Both occupancy methods produce the same kind of result for the rest of the system. Each detection pass reports, for every bay, whether it is occupied and a signal score; the score is the fraction of changed pixels for the reference method and the highest matched confidence for the object detector. The pass also reports any pair of adjacent bays bridged by a single vehicle, a readiness flag with a status note explaining whether the detector can currently give a verdict, and optional bounding boxes with class label and confidence for drawing on the video stream. The state manager consumes only this common output, which is why the two methods can be swapped while the server is running. Mode-specific operations, such as capturing a reference photograph or adjusting detector thresholds, are handled by the laptop application for the active mode. Switching mode rebuilds the detector, stores the choice in the configuration and reports a status message; if the object detector's weight file is missing, the mode switch is still saved but the status explains that detection is not ready so the dashboard can warn the operator.
-
-\subsection{Mode 1: Empty-Lot Reference Comparison}
-In the reference-image mode, the user captures one frame of the warped empty lot and stores it as the reference photograph. During operation, both the reference image and the current warped frame are converted to grayscale and blurred with a $7\times7$ Gaussian filter. The absolute difference is thresholded at a configurable difference threshold, 30 by default, producing a binary mask of changed pixels. The mask is then cleaned with a $5\times5$ morphological opening followed by a $5\times5$ closing to remove isolated noise and fill small gaps:
+\subsection{Reference-image comparison}
+In reference mode, the operator captures one warped empty-lot frame as the reference. Every later frame is converted to grayscale, blurred with a $7\times7$ Gaussian kernel and compared with the blurred reference. Pixels whose absolute difference exceeds a threshold $\tau_d$ form a binary mask $M$, which is cleaned by a $5\times5$ morphological opening followed by a $5\times5$ closing:
 \begin{equation}
 M(x,y) =
 \begin{cases}
-255, & \left|G_\sigma I(x,y) - G_\sigma I_{\text{ref}}(x,y)\right| > \tau_d,\\[2pt]
+255, & \left|G_\sigma I(x,y) - G_\sigma I_{\text{ref}}(x,y)\right| > \tau_d,\\
 0, & \text{otherwise},
 \end{cases}
 \qquad
 \tilde{M} = \operatorname{close}_{5\times5}\!\left(\operatorname{open}_{5\times5}(M)\right).
 \label{eq:mask}
 \end{equation}
-For each bay rectangle, clamped to the image boundaries, the occupancy score is the fraction of mask pixels inside the rectangle, and the bay is declared occupied when that fraction reaches the occupancy ratio threshold:
+For bay $i$ with rectangle $R_i$ of width $w_i$ and height $h_i$, the score is the changed-pixel fraction and occupancy is asserted when the score reaches $\rho$:
 \begin{equation}
 s_i = \frac{1}{w_i h_i}\sum_{(x,y)\in R_i} \mathbf{1}\left[\tilde{M}(x,y)=255\right],
 \qquad
 \text{occupied}_i = \left[s_i \ge \rho\right].
 \label{eq:ratio}
 \end{equation}
-With the default values, the difference threshold is 30 and the occupancy ratio is 0.14, so a bay needs at least 14 percent changed pixels to count as occupied. When thresholds are set through the dashboard interface they are limited by the system: the difference threshold stays between 5 and 150, the occupancy ratio between 0.02 and 0.80, and the straddling ratio between 0.05 and 0.80. The dashboard sliders expose a slightly narrower range, 10 to 100 for the difference threshold, 5 to 50 percent for the occupancy ratio and 0.4 to 3.0 seconds for the debounce interval, which the state logic additionally limits to between 0.2 and 5.0 seconds.
-
-A second pass checks whether a single vehicle is straddling two adjacent bays rather than occupying one. For each adjacent pair, the detector crops a horizontal band that covers the inner quarter of each neighbour and the union of their vertical extents:
+The default values are $\tau_d=30$ and $\rho=0.14$. A second pass checks whether one object straddles two adjacent bays. For each adjacent pair, it builds a band covering the inner quarter of each neighbour and their combined vertical extent,
 \begin{equation}
 b_x^{-} = \ell_{x2} - \left\lfloor 0.25\,w_\ell\right\rfloor,
 \qquad
 b_x^{+} = r_{x1} + \left\lfloor 0.25\,w_r\right\rfloor,
 \qquad
-m = \max\left(6,\left\lfloor 0.12\,(b_x^{+}-b_x^{-})\right\rfloor\right).
+m = \max\left(6,\left\lfloor 0.12\,(b_x^{+}-b_x^{-})\right\rfloor\right),
 \label{eq:band}
 \end{equation}
-Here $w_\ell$ and $w_r$ are the widths of the left and right neighbours, and $m$ is a minimum crossing margin. If the changed-pixel ratio inside the band reaches the straddling ratio threshold, 0.20 by default, the detector performs an 8-connected component analysis of the band. The pair is reported as straddling only when a single component covers at least ten percent of the band area and extends past the divider midpoint by more than $m$ pixels on both sides. Bands narrower than five pixels in either direction are ignored.
+where $w_\ell$ and $w_r$ are neighbour widths, $\ell_{x2}$ is the right edge of the left bay, $r_{x1}$ is the left edge of the right bay, and $m$ is a minimum crossing margin. If changed pixels in the band reach the straddling ratio threshold (0.20 by default), an 8-connected component analysis marks the pair as straddling only when one component covers at least 10\% of the band and extends past the divider midpoint by more than $m$ pixels on both sides. Bands narrower than five pixels are skipped.
 
-The method is simple and needs only one stored photograph, but it answers a different question from object detection: it measures change from the empty lot, not the presence of a car. A hand, a person, a bag or a shadow that changes enough pixels in a bay is treated like a vehicle, while a vehicle with appearance close to the reference may be missed. This weakness is the reason for developing the second detector.
+The method needs one photograph and is very fast, but it answers a different question from object detection: it measures change from the empty lot, not the presence of a car. A hand, bottle, keys, shadow, lighting change or moved marker that alters enough pixels in a bay is treated like a vehicle, while a car whose appearance is close to the reference may be missed. Section~\ref{sec:evaluation} quantifies this weakness on the collected frames. The thresholds $\tau_d$, $\rho$ and the straddling constants are manually chosen heuristics; no systematic sensitivity sweep was recorded, which is a limitation when lighting or camera exposure changes.
 
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-load the stored empty-lot reference and convert it to blurred grayscale
-convert the current warped frame to blurred grayscale
-mask = absolute difference with the reference > difference threshold
-mask = close(open(mask, 5 x 5), 5 x 5)
-for each bay:
-    score = changed mask pixels inside the bay / bay area
-    bay is occupied if score >= occupancy ratio threshold
-for each pair of adjacent bays:
-    build the inspection band from the inner quarters and vertical union
-    if the band is narrower than five pixels: skip the pair
-    if changed ratio in the band < straddling ratio threshold: skip
-    find 8-connected components in the band
-    pair straddles when one component covers at least 10 percent of the band
-        and crosses the divider midpoint by more than margin m on both sides
-\end{lstlisting}
+\subsection{YOLO11n object detector}
+The second mode uses a lightweight single-stage detector from the YOLO family~\cite{redmon2016yolo}, specifically YOLO11n~\cite{ultralytics_yolo11} through the Ultralytics implementation. Inference runs on the processor, without a graphics processor, on the 800 by 400 warped frame with network input resized to 640 pixels. On loading, the detector inspects class names: a single-class model is accepted directly as the custom ``car'' detector, whereas a multi-class model is filtered to car, truck and bus names (falling back to standard vehicle class identifiers if names are absent).
+
+For each accepted box and bay, the detector computes the intersection area $I$, the bay coverage $I/A_{\text{bay}}$, and the fraction of the box lying inside the bay $I/A_{\text{box}}$. A bay is marked occupied when the box centre lies inside the bay, or bay coverage is at least 0.20, or box share is at least 0.40. A box with share at least 0.25 in each of two adjacent bays marks that pair as straddling. The bay score is the highest confidence among boxes hitting that bay. These four thresholds (0.20, 0.40, 0.25 and the 0.25 pair condition) tolerate partial occlusion and boxes extending beyond a bay, but they were set by inspection rather than derived from an ablation or cross-validation study. In particular, the 0.20 bay-coverage rule can mark a bay occupied from a box centred in a neighbour if enough of the box overlaps it, which interacts with perspective parallax from tall objects.
+
+\subsection{Custom training data and model}
+The supplied detector was fine-tuned from standard YOLO11n weights as a single-class car detector. The operator collected top-down frames while the system was running, using the warped view, and labelled them for object detection. The data deliberately contained both positive examples with toy cars and negative examples containing empty bays, hands, keys, bottles, tubes, boxes and other non-car objects. This teaches the model to recognise a car rather than any change from an empty bay; it is the main reason to prefer YOLO over the reference method. During fine-tuning the first ten network layers were frozen to preserve general features from the original weights. The run allowed up to 60 epochs with early stopping after 15 epochs without improvement, at 640-pixel input and batch size 16 with a fixed seed. Augmentation included horizontal and vertical flips, rotation up to $10^{\circ}$, value jitter of 0.3 and mosaic composition with probability 0.5, switched off during the last ten epochs. Training stopped after 51 epochs and saved its best checkpoint at epoch 36.
+
+The image collection supplied with the project contains 301 unique warped frames of size 800 by 400, plus a second folder whose 101 frames duplicate the last 101 unique frames. The exported validation mosaics contain 45 distinct frames (three mosaic batches of 16, 16 and 13 images), which is consistent with a 15\% validation split; the original label files were not included in the supplied collection. Consequently the model could not be retrained, and per-bay occupancy accuracy on a fresh capture session could not be recomputed from labels. Figure~\ref{fig:data-samples} shows four real frames from the collection: the empty-lot reference, cars in bays, a hand inside a bay and non-car objects placed in the bays.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{fig_dataset_samples.png}
+\caption{Real top-down frames from the collected image set. The lot is light-brown corrugated cardboard with four adjacent bays; the model was trained with both vehicle-positive and non-car negative examples.}
+\label{fig:data-samples}
 \end{figure}
-
-\subsection{Mode 2: YOLO11n Object Detection}
-The second mode uses a lightweight single-stage detector from the YOLO family~\cite{redmon2016yolo}, specifically YOLO11n~\cite{ultralytics_yolo11} through the Ultralytics library. Inference runs on the processor, without a graphics processor, on the 800 by 400 warped frame, with the network input resized to 640 pixels. On loading the weights the detector inspects the class names. If the model has exactly one class, which is what a custom fine-tuned model produces, that class is accepted directly. Otherwise the detector keeps the class identifiers whose names match car, truck and bus, and if none match it falls back to the standard COCO class identifiers 2, 5 and 7. A missing weight file does not stop the application: the detector records a Vietnamese error message, reports that it is not ready and returns empty bay results, so the camera stream, dashboard and database continue to work.
-
-For every accepted detection box and every bay, the detector computes the intersection area $I$, the fraction of the bay covered by the box $I/A_{\text{bay}}$ and the fraction of the box lying inside the bay $I/A_{\text{box}}$. A bay is considered occupied when the box centre lies inside the bay, or when the slot coverage is at least 0.20, or when the box share is at least 0.40. These three conditions tolerate partial occlusion and boxes that extend slightly beyond a bay. The bay's signal score is the highest confidence among the boxes that hit it. A box whose share is at least 0.25 in both members of an adjacent pair marks that pair as straddling. All accepted boxes, with their class names and confidence values, are also passed to the video display so that they can be drawn over the scene.
-
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-run the object detector on the warped frame at 640-pixel network input on the processor
-for each accepted detection box:
-    for each bay:
-        compute intersection area I, bay coverage I / bay area and box share I / box area
-        bay is occupied if the box centre is inside the bay
-            or bay coverage >= 0.20 or box share >= 0.40
-        bay score = highest confidence among boxes that hit the bay
-    for each adjacent pair:
-        pair straddles if box share >= 0.25 in both bays
-keep all accepted boxes with class name and confidence for display
-\end{lstlisting}
-\end{figure}
-
-\subsection{Custom Training and Supplied Model}
-For a custom model, the operator can collect training frames while the system is running: pressing the space bar saves the current warped 800 by 400 frame for labelling. The supplied detector was fine-tuned from the standard YOLO11n weight file as a single-class car detector on a custom top-down dataset. The dataset includes positive images of cars and negative images of empty bays and non-car objects placed in the scene, so that the model learns to recognise cars rather than any change in a bay. The first ten network layers were frozen during fine-tuning to retain the general features learned from the original weights. The run was configured for up to 60 epochs at 640-pixel input, batch size 16 and early stopping after 15 epochs without improvement. Augmentation included horizontal and vertical flips with probability 0.5, rotation up to $10^{\circ}$, value jitter of 0.3 and mosaic augmentation with probability 0.5, switched off for the last ten epochs. The run recorded 51 epochs and saved its best checkpoint from epoch 36; its validation results are reported in the verification section. The image collection supplied with the project contains 402 warped frames for this kind of training.
 
 \newpage
-\section{State Management, Debouncing and Alerts}
-\subsection{Stable Bay States}
-Raw detector output is noisy from frame to frame because of moving hands, shadows, reflections and occasional detection errors. The state manager therefore converts per-frame verdicts into stable transitions. For each bay it keeps a confirmed state, a pending state and the time at which the pending state first appeared. A new reading must persist for the debounce interval, one second by default, before it replaces the confirmed state. At the default analysis rate of five passes per second, a transition therefore requires roughly five consecutive agreeing frames. A pending reading that matches the confirmed state is discarded immediately. When the confirmed state changes, the state manager updates the four-character MQTT payload, opens or closes the parking stay for that bay, and records a human-readable Vietnamese entry in an in-memory event log limited to the 100 most recent entries. Alerts are stored separately in a deduplicated set and a history of the 50 most recent alerts. The debounce procedure is shown below.
+\section{State, Communication and Persistence}
+\label{sec:state}
+\subsection{Debouncing and alerts}
+Raw detections are noisy from frame to frame because of hand motion, shadows, reflections and occasional false boxes. For each bay the state manager keeps a confirmed state, a pending state and the time at which the pending state first appeared. A different reading must persist for the debounce interval (one second by default) before it replaces the confirmed state and triggers a stay transition. At the default five analyses per second this requires roughly five consecutive agreeing frames. A reading equal to the confirmed state clears the pending candidate immediately. One missed reading therefore resets the debounce timer; a single dropped detection can delay a transition by another full second, and there is no windowed majority vote or hysteresis. This behaviour is simple and responsive but is sensitive to frame loss at the chosen detection rate.
 
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-for each bay:
-    reading = current detector verdict for this bay
-    if reading equals confirmed state:
-        clear pending state
-    else if pending state is different from reading:
-        pending state = reading
-        pending since = current time
-    else if current time - pending since >= debounce interval:
-        confirmed state = reading
-        if reading is occupied:
-            open a parking stay for this bay
-        else:
-            close the parking stay for this bay
-        mark the slot payload as changed
-\end{lstlisting}
-\end{figure}
+Alerts are deduplicated so an ongoing condition is published once rather than on every frame. Table~\ref{tab:alerts} lists the four types. A camera-loss alert is raised on the first failed camera update; a marker alert needs 0.6~s of continuous marker absence. A lot-full alert is raised when all confirmed bays are occupied, and a straddling alert when one adjacent pair remains in the detector's straddling list for the debounce interval.
 
-\subsection{Alerts}
-Table~\ref{tab:alerts} lists the four alert types, when each is raised and when it is cleared. Alerts are deduplicated by type or by type and adjacent pair, so an ongoing condition is published to MQTT once when it begins rather than on every analysis pass. Alerts are also recorded in the event log and shown on the dashboard.
-
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Alert types raised by the state manager.}
 \label{tab:alerts}
-\begin{tabularx}{\textwidth}{@{}P{3.4cm}P{5.4cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.1cm}P{5.5cm}X@{}}
 \toprule
 \textbf{Alert} & \textbf{Raised when} & \textbf{Cleared when} \\
 \midrule
-Camera lost & The first update arrives with the camera reported as disconnected. Pending bay changes are dropped and confirmed states are kept. & A frame arrives again. \\
-Markers missing & Fewer than four markers have been visible for 0.6~s. Bay states stay as they were. & All four markers are detected again. \\
-Lot full & All confirmed bays are occupied, so the payload is 0000. & Any bay becomes free. \\
-Car straddling & One adjacent pair stays in the detector's straddling list for the debounce interval; the condition is tracked separately for each pair. & The pair disappears from the detector output. \\
+Camera lost & First update reports camera disconnected; pending changes are dropped and confirmed states kept. & A camera frame returns. \\
+Markers missing & Fewer than four markers visible for 0.6~s; confirmed states stay unchanged. & All four markers are detected again. \\
+Lot full & All confirmed bays are occupied, so payload is 0000. & Any bay becomes free. \\
+Car straddling & One adjacent pair stays in the detector's straddling list for a debounce interval. & Pair disappears from detector output. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Camera Loss and the Stay Lifecycle}
-Camera outages affect the elapsed timers of active parking stays. Under the default pause-and-timeout policy, the first update that reports a lost camera pauses every active stay at that moment. The timer is frozen, so the time during which the camera cannot see the car is not counted. If the outage lasts at least the configured camera-lost timeout of 30 seconds, the active stays are closed with the stop time taken from the moment of pause, preserving the parked time measured before the outage. Under the alternative stop-immediately policy, active stays are closed on the first lost frame instead. Figure~\ref{fig:session-fsm} shows the three stay states and the five ways a stay can end. Table~\ref{tab:end-reasons} explains the end reasons recorded for each stay.
+\subsection{Outage handling, timers and stay lifecycle}
+Each parking stay moves between parked, paused and completed states. Under the default pause-and-timeout policy, loss of the camera pauses every active stay at the first lost update; the timer is frozen so unobserved time is excluded. If the outage lasts at least 30~s, the stay is closed at the pause time with a camera-loss timeout reason. Under the stop-immediately alternative, active stays close on the first lost frame. A clean shutdown closes every active stay from the signal handlers; an abrupt crash leaves rows open and startup recovery closes those whose last heartbeat is stale. The heartbeat refreshes last-seen time every five seconds. Recovery only closes rows not refreshed for at least 15~s, so a second helper process starting against the same database does not close a live server's sessions as crash recovery. This is a lease-by-heartbeat scheme rather than true distributed lock ownership; it assumes clocks are roughly consistent and that a live process keeps heartbeating while paused. A restart inside the 15-second window is the main residual risk: the new process sees fresh timestamps and starts refreshing the same rows without knowing whether the old owner is still alive.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[font=\small]
-\node[action, minimum width=3.0cm] (parked) at (0,2.6) {parked\\timer running};
-\node[warning, minimum width=3.0cm] (paused) at (6.8,2.6) {paused\\timer frozen};
-\node[stop, minimum width=3.4cm] (done) at (0,0) {completed\\duration fixed};
+Sustained loss of ArUco markers is handled as a vision outage in its own right. After a two-second grace period without four visible markers, active stays are paused using the same resume/timeout rules as camera loss, while the alert remains distinct from camera loss. When camera and markers return, the state manager reconciles stored stays with what is visible: a paused stay whose bay still shows a vehicle resumes and excludes the outage interval exactly once, while a paused stay whose bay is empty closes with the camera-loss-left reason at the original pause time. If an outage exceeded the timeout and the bay still shows a vehicle, a fresh stay opens so a car parked through a long outage is not left without an active record. Marker-loss timeouts reuse the existing camera-loss end-reason codes with ArUco-specific notes, avoiding a database-constraint change but slightly blurring the reason label. Short marker losses below the two-second grace do not pause timers, which is a deliberate trade-off between flicker tolerance and charging through a brief occlusion.
 
-\draw[flow] ([yshift=2.5mm]parked.east) -- node[above, font=\scriptsize] {camera lost} ([yshift=2.5mm]paused.west);
-\draw[flow] ([yshift=-2.5mm]paused.west) -- node[below, font=\scriptsize, align=center] {camera back,\\car present} ([yshift=-2.5mm]parked.east);
-\draw[flow] (parked.south) -- node[left, font=\scriptsize, align=right] {\texttt{normal departure}\\\texttt{system shutdown}\\\texttt{crash recovery}} (done.north);
-\draw[flow] (paused.south) -- (6.8,0) -- (done.east);
-\node[below, font=\scriptsize, align=left] at (6.3,0) {\texttt{camera-lost timeout}\\\texttt{camera-lost left}\\\texttt{system shutdown}};
-\end{tikzpicture}
-\caption{Parking stay states and the end reasons implemented by the state logic and the session store.}
-\label{fig:session-fsm}
-\end{figure}
+\subsection{Session database and duration arithmetic}
+Persistence uses SQLAlchemy 2.1.10 with its 2.0-style API~\cite{sqlalchemy20}, managed by Alembic migrations~\cite{alembic_docs} and PostgreSQL~\cite{postgresql_docs} locally or on Neon. The session table stores the stay code, bay number, status (parked, paused or completed), arrival/departure/last-seen times, pause time, accumulated paused seconds, net duration, end reason and a note. The event table stores arrival, departure, pause, resume, shutdown and alert events linked to a session; its foreign key is cleared rather than cascaded when a completed session is deleted, so history events survive. A persistent sequence table allocates stay codes such as XE-0001. Because the counter is independent of the remaining rows, deleting completed sessions does not release a code. On startup the counter is seeded from the highest identifier already present in sessions or event messages, so a database upgraded from an earlier schema continues from its existing history. In the automated test, two completed sessions are deleted, the next stay receives the next number, and the sequence survives a store restart.
 
-\begin{table}[H]
-\centering
-\small
-\caption{End reasons recorded for a completed parking stay.}
-\label{tab:end-reasons}
-\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{5.6cm}X@{}}
-\toprule
-\textbf{End reason} & \textbf{Trigger} & \textbf{Stop time used} \\
-\midrule
-Normal departure & A debounced transition from occupied to free. & Departure time. \\
-System shutdown & A clean stop through the interrupt or termination signal handler, or normal program exit. & Shutdown time. \\
-Crash recovery & Startup scan finds a stay left in the parked or paused state. & Last heartbeat time, or the pause time for a paused stay. \\
-Camera-lost timeout & Outage longer than the timeout, or any outage under the stop-immediately policy. & Pause time under the timeout policy. \\
-Camera-lost left & Vehicle absent when the camera returns. & Pause time. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Reconciliation After an Outage}
-When frames and markers return, the state manager reconciles the stored stays with what is currently visible before it resumes normal debouncing. Every paused stay whose bay still shows a vehicle is resumed, and the outage duration is added to the accumulated paused time so that the frozen interval is subtracted exactly once. A paused stay whose bay is now empty is closed with the end reason camera-lost left, using the original pause time as the stop time. If the outage was long enough to trigger the timeout closure, a bay that is still confirmed occupied and still shows a vehicle opens a fresh stay. That rule prevents a car parked throughout a long outage from being left without an active record when the camera comes back.
-
-\newpage
-\section{MQTT Communication and ESP32 Firmware}
-\subsection{Topic Contract}
-All system nodes use the public HiveMQ broker~\cite{oasis2014mqtt}. The laptop and the ESP32 connect over TCP port 1883, while the browser connects through TLS WebSocket on port 8884. The three topics share a configurable prefix, set to \texttt{baido\_spv\_8842} in the active configuration and firmware, to reduce the chance of colliding with other users of the public demonstration broker. Table~\ref{tab:mqtt-topics} defines the topic contract; PREFIX stands for the configured prefix.
-
-\begin{table}[H]
-\centering
-\small
-\caption{MQTT topics shared by the laptop, the board and the browser.}
-\label{tab:mqtt-topics}
-\begin{tabularx}{\textwidth}{@{}P{3.3cm}P{1.9cm}P{1.2cm}P{1.3cm}X@{}}
-\toprule
-\textbf{Topic} & \textbf{Publisher} & \textbf{QoS} & \textbf{Retain} & \textbf{Payload} \\
-\midrule
-PREFIX/slots & Laptop & 1 & Yes & Four characters for Slots 1 to 4, with 1 meaning free and 0 meaning occupied, for example 1010. Sent once at startup and whenever a confirmed change occurs. \\
-PREFIX/status & ESP32 & 1 & Yes & The word online after connecting; the word offline is registered as the retained last will. \\
-PREFIX/alerts & Laptop & 0 & No & A JSON object with the keys type, slot, message and timestamp; Vietnamese text is preserved. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Laptop-Side MQTT Client}
-The laptop uses the paho-mqtt library. Its client identifier consists of the text smart parking laptop followed by eight hexadecimal characters. It connects asynchronously with a keepalive of 30 seconds and reconnect delays between 1 and 10 seconds. On connecting, it subscribes to the status topic at quality of service 1 so that board presence is known, and it publishes the startup slot payload exactly once per process. A flag prevents a reconnect from duplicating that retained message. Before publishing slot states, the client checks that the payload has exactly four characters and that every character is either 0 or 1. Alert messages are serialised as JSON with the alert type, optional slot number, Vietnamese message text and time of occurrence.
-
-\subsection{ESP32 Firmware}
-Two programs were written for the ESP32-S3-N16R8. The first is a wiring check. It prints the chip model, flash size and pseudo-static RAM size at 115200 baud, lights GPIO 16, 17, 18 and 8 in sequence for 600~ms each, and then blinks all four lights together with 800~ms on and off periods. It verifies the electrical connections before any network code is involved.
-
-The second is the parking indicator firmware. It reads the 2.4~GHz Wi-Fi network name, password and broker address from a separate local credentials file, sweeps the four lights for 150~ms each on boot, and builds its MQTT client identifier from the text esp32 parking followed by the board's MAC address with the colons removed. It sets an MQTT keepalive of 15 seconds and connects to the broker. Wi-Fi reconnection attempts are spaced 5000~ms apart with up to 8000~ms of polling for each attempt, and MQTT reconnection attempts are spaced 3000~ms apart. Neither reconnection routine blocks the main loop: both return immediately when a connection already exists.
-
-On a successful MQTT connection, the board registers offline as its last will on the status topic with quality of service 1 and the retained flag, publishes online as a retained message, and subscribes to the slot topic at quality of service 1. Incoming slot payloads are trimmed and validated. Anything that is not exactly four characters long and made only of 0 and 1 is ignored with a warning on the serial line, so a malformed message cannot partially update the lights. A valid payload drives each pin high for 1 (free) and low for 0 (occupied). One small asymmetry is worth recording: the retained online message is published with the library's default quality of service, which is 0, while the last will is registered at quality of service 1.
-
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-on boot:
-    sweep the four LEDs for 150 ms each
-    start Wi-Fi and MQTT connection attempts without blocking the main loop
-when MQTT connects:
-    register last will: topic PREFIX/status, payload offline, QoS 1, retained
-    publish online, retained, on PREFIX/status
-    subscribe to PREFIX/slots at QoS 1
-when a message arrives on PREFIX/slots:
-    trim whitespace from the payload
-    if length is not four or a character is neither 0 nor 1:
-        print a warning and ignore the message
-    else:
-        for bay 1 to 4:
-            set its LED pin high for 1 (free) or low for 0 (occupied)
-\end{lstlisting}
-\end{figure}
-
-\subsection{End-to-End Path and Timing Budget}
-A car arriving in a bay follows this path through the system. The detection worker observes the change on a frame, the debounce logic holds the new reading for 1.0 second, the confirmed state is published on the slot topic at quality of service 1, the broker forwards it to the board and any subscribed browsers, the board updates the corresponding pin, and the browser refreshes the session list 150~ms after seeing the payload change. At five analyses per second, one sampling interval costs about 0.2 seconds, so the configured pipeline already accounts for roughly 1.2 seconds of a two-second change-to-indicator design budget before camera capture, inference and network delivery are counted. Whether the remaining margin is met on real hardware was not measured in this project, so the timing is presented as a budget rather than a measured result.
-
-\newpage
-\section{Data Persistence and Session Management}
-\subsection{Database Schema}
-Persistence uses SQLAlchemy~2.0~\cite{sqlalchemy20} with a deterministic constraint naming convention, and the schema is managed by Alembic~\cite{alembic_docs} through a single initial migration. Primary keys are large integers, with a smaller integer variant for SQLite so that auto-increment works on both database backends. Two tables store the information: a session table for vehicle stays and an event table for the history of events and alerts. Tables~\ref{tab:schema-sessions} and~\ref{tab:schema-events} summarise their contents using ordinary field names.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Fields of a parking session record.}
-\label{tab:schema-sessions}
-\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{4.4cm}X@{}}
-\toprule
-\textbf{Field} & \textbf{Type} & \textbf{Notes} \\
-\midrule
-Identifier & Large integer, primary key & Smaller integer on SQLite. \\
-Stay code & Text, unique & Sequential identifier such as XE-0001. \\
-Slot & Small integer, not null & A check constraint keeps it between 1 and 4. \\
-Status & Text, not null & Parked, paused or completed. \\
-Arrived at, left at & Time with time zone & Arrival is required; departure is nullable. \\
-Last seen at & Time with time zone, not null & Refreshed by the five-second heartbeat. \\
-Paused at & Time with time zone, nullable & Set when the camera drops under the timeout policy. \\
-Paused seconds & Integer, default 0 & Accumulated outage time, constrained to be non-negative. \\
-Duration seconds & Integer, default 0 & Net held time, fixed when the stay completes. \\
-End reason & Text, nullable & One of the five values in Table~\ref{tab:end-reasons}. \\
-Note & Text, nullable & Vietnamese note for the dashboard and CSV export. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\caption{Fields of an event record, indexed on occurrence time and event type.}
-\label{tab:schema-events}
-\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{4.1cm}X@{}}
-\toprule
-\textbf{Field} & \textbf{Type} & \textbf{Notes} \\
-\midrule
-Identifier & Large integer, primary key & Smaller integer on SQLite. \\
-Session & Large integer, foreign key & References the session record and is set to null when that session is deleted. \\
-Event type & Text, not null & Arrived, left, paused, resumed, system shutdown, or an alert type. \\
-Slot & Small integer, nullable & Affected bay; empty for lot-wide events. \\
-Message & Text, not null & Human-readable Vietnamese text. \\
-Occurred at & Time with time zone, not null & Event time. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-On the session table, indexes cover the pair of slot and status, the status alone and the arrival time. Because the event table's foreign key is cleared rather than cascaded when a session is deleted, removing a completed session keeps its alerts and departure events in the event log.
-
-\subsection{Session Duration Arithmetic}
-The net duration of a stay is the elapsed wall-clock time minus the accumulated paused time, floored at zero:
+The net duration of a completed stay is wall-clock elapsed time minus accumulated paused seconds, floored at zero:
 \begin{equation}
 d = \max\left(0,\ \operatorname{round}\left(t_{\text{end}}-t_{\text{arrive}}\right)-s_{\text{pause}}\right).
 \label{eq:duration}
 \end{equation}
-The dashboard can display a live timer without writing to the database on every poll. A running stay is serialised against the current time, a paused stay against its pause time, and a completed stay against its stored duration. The only place where the accumulated pause total grows is when a paused stay resumes: the gap between the pause time and the resume time is added to the paused seconds. The session transitions are summarised below.
+A paused stay is serialised against its pause time, a running stay against the current time and a completed stay against its stored duration. The only place accumulated paused seconds grows is when a paused stay resumes, where the gap between pause and resume is added exactly once. Connected PostgreSQL storage uses psycopg~3; connection addresses written in the plain PostgreSQL form, including Neon addresses, are rewritten to the psycopg dialect. If the server is unreachable and automatic fallback is enabled, the application creates a local SQLite database and reports the fallback clearly in the dashboard; this is convenient for offline checks but means the dashboard can show local data that is not synchronised to Neon. A clean stop closes active stays as ``system shutdown''; an abrupt stop relies on startup recovery and the five-second heartbeat, so recovery timing can be off by up to the heartbeat interval plus the 15-second staleness threshold when a live process is genuinely dead. Essentially, the stale-lease threshold trades faster crash closure for tolerance of transient database or heartbeat delay.
 
-\begin{figure}[H]
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, breaklines=true, columns=fullflexible, xleftmargin=1.2em]
-when a stay starts:
-    arrival = current time, last seen = current time
-    paused seconds = 0, status = parked
-when the camera is lost under the pause policy:
-    status = paused, pause time = current time
-when the camera returns and the car is still present:
-    paused seconds = paused seconds + (current time - pause time)
-    clear pause time, status = parked
-when the stay ends at stop time T:
-    duration = max(0, rounded(T - arrival) - paused seconds)
-    status = completed
-\end{lstlisting}
-\end{figure}
+\subsection{MQTT topic contract and firmware behaviour}
+All nodes use the public HiveMQ broker~\cite{hivemq_public} and the MQTT 3.1.1 protocol~\cite{oasis2014mqtt}, accessed from Python through the paho-mqtt client~\cite{paho_mqtt}. The laptop and ESP32 use TCP port 1883; the browser uses TLS WebSocket port 8884. Topics share a configurable prefix, set in the demonstration to avoid collisions with other users of the public broker. Table~\ref{tab:mqtt-topics} defines the contract. Presence is separated per device so a dead laptop and a dead board can be distinguished. The laptop registers a retained QoS~1 last will ``offline'' on the laptop-status topic, publishes retained QoS~1 ``online'' on connect and every five seconds, and publishes explicit ``offline'' on a clean stop. The ESP32 registers its own retained QoS~1 last will on the board-status topic, publishes retained ``online'' on connect and every five seconds, and subscribes to both slot state and laptop presence. A small firmware limitation is that the MQTT library used on the board supports QoS~0 for outbound publications while the last will and subscriptions use QoS~1; the repeated five-second heartbeat and a 15-second stale threshold compensate for a lost online publish. The laptop and dashboard mark a device offline if no valid status arrives within 15~s, even if the retained broker value still says online.
 
-\subsection{Deployment, Recovery and Export}
-The application reads database settings from environment variables. If no full database address is given, it builds a local PostgreSQL address using the configured host, port, database name and credentials; the default points to a local database named smart parking on port 5432 with user and password parking. Connection strings written in the plain PostgreSQL form, including addresses for the Neon hosted service, are automatically rewritten to use the psycopg version 3 driver. The supplied Docker Compose definition starts a PostgreSQL 17 database with a readiness check that runs every five seconds for up to ten attempts, and a migration service based on a Python 3.13 slim image that applies Alembic migrations once the database is healthy. If the database server cannot be reached and automatic SQLite fallback is enabled, the session store falls back to a local SQLite file and creates the tables directly. A reachable PostgreSQL server without the tables also receives them on startup, with a printed suggestion to use Alembic instead.
-
-Two mechanisms keep stay timers accurate across process lifetimes. A clean stop closes all active stays with the reason system shutdown from the pipeline stop routine, which the signal handlers and the normal-exit hook both call. An abrupt stop leaves rows open; the next process closes them during startup as crash recovery at their last heartbeat time. The active heartbeat refreshes the last-seen time of parked stays every five seconds, so the timing error after an unexpected power loss is bounded by that interval. CSV export writes up to 10000 sessions, newest first, with a UTF-8 byte-order mark so that spreadsheet applications render the Vietnamese column text correctly.
-
-\newpage
-\section{Web Dashboard and REST Interface}
-\subsection{Dashboard Layout}
-The Flask web application~\cite{flask_docs} serves a Vietnamese dashboard. Its layout follows the needs of the demonstration: a telemetry strip shows the microcontroller presence, MQTT connection, camera state, number of visible markers and database backend; a live video panel offers both the warped view and the raw camera view; four signal meters show each bay's occupancy score with a threshold marker; control sliders set the detector mode, difference threshold, occupancy ratio, debounce interval and detector confidence; a four-bay schematic shows bay states, LED hints and per-bay timers; event and alert tabs list recent activity; and a session table shows seven columns of stay history with status and slot filters, three summary counters, a CSV export link and a button that clears completed sessions. Table~\ref{tab:api-routes} lists the HTTP endpoints behind the page.
-
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{HTTP endpoints exposed by the web application.}
-\label{tab:api-routes}
-\begin{tabularx}{\textwidth}{@{}P{1.55cm}P{5.3cm}X@{}}
+\caption{MQTT topic contract shared by the laptop, board and browser.}
+\label{tab:mqtt-topics}
+\begin{tabularx}{\textwidth}{@{}P{2.7cm}P{1.95cm}P{1.0cm}P{1.4cm}X@{}}
 \toprule
-\textbf{Method} & \textbf{Path} & \textbf{Behaviour} \\
+\textbf{Topic (relative to prefix)} & \textbf{Publisher} & \textbf{QoS} & \textbf{Retain} & \textbf{Payload and behaviour} \\
 \midrule
-GET & / & Renders the dashboard page with the initial status embedded. \\
-GET & /video\_feed?view=warped & Multipart MJPEG stream at JPEG quality 80, one frame every 0.04~s. The raw view selects the uncorrected camera image with marker overlays. \\
-GET & /api/status & Snapshot of bay states, scores, detector settings, camera rate, marker identifiers, MQTT state, alerts, events, active sessions, 100 recent sessions, summary and database backend. \\
-POST & /api/capture\_reference & Stores the current warped frame as the empty-lot reference; refused outside reference mode or when not all four markers are visible. \\
-POST & /api/detector & Switches between reference and YOLO modes and writes the choice to the configuration. \\
-POST & /api/config & Applies threshold, ratio, debounce and confidence values, clamped by the detector. \\
-POST & /api/slots & Validates and stores four rectangles in warped coordinates. \\
-GET & /api/sessions & Returns the 200 newest sessions, the active session for each bay and the summary counters. \\
-GET & /api/sessions/export & Downloads the CSV file. \\
-POST & /api/sessions/clear & Deletes completed sessions and keeps parked and paused rows. \\
+slots & Laptop & 1 & Yes & Four characters for bays 1--4, 1 free and 0 occupied, e.g.\ 1010. Published at startup and on every confirmed change. \\
+status & ESP32 & 0 / LWT 1 & Yes & ``online'' heartbeat every 5~s (QoS~0 due to firmware library limitation); registered last will ``offline'' at QoS~1. \\
+laptop\_status & Laptop & 1 & Yes & ``online'' heartbeat every 5~s; last will and explicit clean-stop message ``offline''. \\
+alerts & Laptop & 1 & No & JSON object with type, optional slot, Vietnamese message and timestamp. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Two Update Channels}
-The browser does not rely only on polling to learn that a bay changed. The page embeds the mqtt.js client, version 5.10.1, and connects directly to the broker over TLS WebSocket. It uses a random client identifier, a 3000~ms reconnect period and a 10-second connect timeout, and subscribes to all three topics at quality of service 0. Each message is handled immediately: a slot payload re-renders the four bay cards, an alert payload is appended to the alert feed, and a status payload updates the board presence indicator. After a slot change the page schedules a session-list refresh 150~ms later, which makes the new stay identifier and timer appear without reloading the page.
+The firmware implementation is small but implements a strict contract. On boot it sweeps the four LEDs for 150~ms each, then connects Wi-Fi and MQTT without blocking the main loop. Incoming slot payloads are trimmed and accepted only if they are exactly four characters of 0 or 1, so a malformed message cannot partially update the LEDs. Valid characters drive the corresponding pin high for free and low for occupied. Similarly, only ``online'' or ``offline'' is accepted on the laptop-status topic. If Wi-Fi, the broker, the laptop heartbeat or the initial slot state is unavailable, all four LEDs slow-blink together at 500~ms on/off rather than sitting all-off, removing the earlier ambiguity where an unpowered or disconnected board looked identical to a full lot. One caveat remains: a power loss leaves the board inert and no longer emitting the fault blink, so a full-lot indication and a powered-off board are still indistinguishable at the LED alone; only the dashboard and broker presence reveal the outage. For a safety-critical installation an external watchdog or a different LED encoding (for example a dedicated fault LED) would be preferable.
 
-Polling covers the information that MQTT does not carry. Every 1500~ms the page requests the status endpoint for the camera frame rate, visible marker count, per-bay signal meters, active alerts, database backend and session table. A local timer running every 1000~ms advances the elapsed timers between polls. This division keeps live state updates immediate while history, camera diagnostics and summary counters are refreshed periodically over HTTP.
+\subsection{Security and deployment exposure}
+The implementation connects the laptop and board to the public HiveMQ broker over unauthenticated, unencrypted TCP port 1883; the browser uses TLS WebSocket port 8884, but the broker remains public and does not authenticate publishers. Protection relies on the topic prefix, which is not a secret once the configuration or firmware is known. Anyone who learns the prefix can publish retained bay states that the board accepts or subscribe to messages. The dashboard also loads the MQTT client library from a public content-delivery network and fonts from Google Fonts, so an offline demonstration loses live updates and intended typography. These are appropriate only for a classroom prototype on a public test broker. A production deployment should use an authenticated TLS broker with per-device credentials and topic ACLs, pin certificates, remove external CDN dependencies or self-host them, and rotate keys. The code also permits a local broker address and token-based write protection, so moving to an authenticated local broker does not require rewriting the protocol layer.
 
-\subsection{Frame Annotation}
-The MJPEG stream is generated by recomputing the perspective warp on the newest raw frame using the most recent marker centres, rather than reusing a stale warped copy. As a result the video stays smooth at roughly 25 frames per second while detection runs at five analyses per second. In the warped view the overlay tints free bays green, occupied bays red and straddling bays orange at 22 percent opacity; each bay is labelled with its state and signal percentage; the active stay identifier and elapsed minutes are written next to occupied bays; YOLO boxes are drawn in amber with class name and confidence; and a bottom strip shows the number of free bays and both frame rates. If markers are missing, the view falls back to the raw frame scaled to 800 by 400 with an orange banner naming the missing identifiers. If no camera frame is available, the stream returns a dark canvas with a Vietnamese notice instead of an error.
+The Flask server~\cite{flask_docs} exposes write actions for thresholds, bay rectangles, reference capture and history clearing. It binds to loopback (127.0.0.1) by default; exposing it to the LAN requires an explicit host option. Write endpoints accept a token from an environment variable or configuration value using either a custom token header or an HTTP bearer header; when a token is configured, missing or wrong tokens receive 401. When the server is bound to a non-loopback address without a token, write requests are refused with 403. Read routes, including the live video and status/history endpoints, remain unauthenticated, and the bundled dashboard buttons do not automatically attach a token; an operator who enables the token must supply it in the client or proxy. This protects against accidental or casual tampering by default but is not a full user-authentication system.
+
+\subsection{Dashboard}
+The Flask dashboard serves a Vietnamese interface with a live MJPEG stream (switchable between corrected and raw views), a four-bay schematic, per-bay signal meters, detector sliders, alert and event tabs, and a session table with filters and CSV export. Confirmed bay cards show active stay identifiers and elapsed time; alerts and events are pushed through the MQTT-to-WebSocket path, while status and history poll over HTTP. The dashboard was exercised in a software-in-the-loop replay of collected views and displayed live detections, notifications and stay rows correctly, as shown in Figure~\ref{fig:dashboard}. In that replay the camera source was a local MJPEG stream constructed from collected frames, the ESP32 was not attached, live MQTT went to a unique test prefix and the database fell back to SQLite; the screenshot is therefore an integration illustration, not a hardware demonstration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_dashboard.png}
+\caption{Dashboard during an offline replay of collected lot views through the real detection, debounce, MQTT-publish and storage stack. ESP32 shows offline because no board was attached; the SQLite fallback is visible and the MQTT badge shows connecting at the captured moment.}
+\label{fig:dashboard}
+\end{figure}
 
 \newpage
-\section{Verification and Testing}
-\subsection{Automated Test Suite}
-The project includes 13 automated tests arranged in six groups using the standard Python unit-testing framework. All of them run with temporary SQLite databases or synthetic image frames, so none needs a camera, a microcontroller or an MQTT broker. Table~\ref{tab:tests} summarises what each group checks. The tests cover the most error-prone parts of the system: database configuration and migration, marker detection and perspective warping, both detectors, stay lifecycle arithmetic, debouncing and alerts, and the integration of the web server with clean shutdown.
+\section{Evaluation}
+\label{sec:evaluation}
+\subsection{Scope and method}
+The evaluation combines four kinds of evidence: automated software tests on synthetic inputs and temporary databases; offline analysis of the supplied trained detector and 301 collected frames; a synthetic geometry experiment with known camera poses; and CPU-only timing on the development laptop. These methods test software correctness, detector behaviour in the collected domain, geometry maths and computing headroom. They do not measure camera-to-LED latency, LED brightness, phone mount stability, ESP32 timing, Wi-Fi loss behaviour or physical marker occlusion, because the physical setup was not connected during this evaluation. These gaps are stated explicitly, and a shorter hardware protocol is given in Section~\ref{sec:hardware-gap}.
 
-\begin{table}[H]
+\subsection{Automated tests}
+The test suite contains 32 tests in seven functional groups; all passed in about 1.2~s in an isolated Python 3.13.18 environment with OpenCV 5.1.0 headless, NumPy 2.5.5, Flask 3.1.3, SQLAlchemy 2.1.10, Alembic 1.20.1, pydantic 2.14.4 and paho-mqtt, without a camera, board, broker or Ultralytics package. Table~\ref{tab:tests} summarises coverage. Nineteen tests cover MQTT presence, last wills, staleness detection and alert QoS; monotonic stay codes; heartbeat-based recovery with fresh and stale rows; marker-loss pause, resume and timeout; write-API authentication and default host; dual presence in the status snapshot; and firmware protocol source contracts.
+
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Automated test groups and their coverage.}
+\caption{Automated test groups and coverage (32 tests).}
 \label{tab:tests}
-\begin{tabularx}{\textwidth}{@{}P{4.4cm}P{1.2cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}P{1.2cm}X@{}}
 \toprule
 \textbf{Group} & \textbf{Tests} & \textbf{What is checked} \\
 \midrule
-Database settings and migrations & 3 & Hosted database address rewriting, construction of the default local database address, and an Alembic upgrade followed by a downgrade against a temporary SQLite file. \\
-Perspective correction & 2 & Detection of all four markers and production of a 400 by 800 colour warp on a synthetic scene, and reporting marker 2 as missing when it is omitted. \\
-Detectors & 2 & Reference-mode readiness, an empty lot, cars in Slots 1 and 3, a straddle across Slots 2 and 3, and graceful failure of the YOLO detector when no weight file is present. \\
-Session store and lifecycle & 4 & Pause and resume arithmetic with CSV export, crash recovery from the last heartbeat plus clean shutdown, the 30-second timeout policy, and Vietnamese duration formatting. \\
-State manager & 1 & One-second debouncing, state preservation while a marker is missing, the lot-full alert and the car-straddling alert. \\
-Web dashboard & 1 & Rendering the root page and reading the status endpoint through the test client, and completion of an active session with the system-shutdown reason when the pipeline stops. \\
+Database settings and migrations & 3 & Hosted database URL rewriting, default local database URL, and Alembic upgrade/downgrade on a temporary SQLite database including the counter migration. \\
+Perspective correction & 2 & Detection of all four markers and an 800 by 400 warp on a synthetic scene; reporting a missing marker. \\
+Detectors & 2 & Reference empty/occupied/straddling cases; graceful YOLO fallback when weights are absent. \\
+Session store and lifecycle & 8 & Pause/resume arithmetic and CSV export; clean shutdown; crash recovery with heartbeat staleness; sequence monotonicity after deletion; paused-row heartbeat lease. \\
+State manager & 3 & One-second debounce and alerts; sustained marker-loss pause/resume/end and timeout behaviour. \\
+Web dashboard and authentication & 5 & Root/status rendering; shutdown completion; token-protected writes; loopback default; dual presence in status. \\
+MQTT and firmware contract & 9 & Retained LWT registration and QoS; online heartbeats; stale detection; invalid status rejection; slot validation; clean-stop offline; firmware heartbeat and fault-blink source contract. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The suite was executed once for this report on macOS in an isolated Python environment with Python 3.13.18, OpenCV 5.1.0 (headless build), NumPy 2.5.5, Flask 3.1.3, SQLAlchemy 2.1.10, Alembic 1.20.1, pydantic 2.14.4 and paho-mqtt, without a camera, an ESP32, a broker or the Ultralytics package. All 13 tests passed in about 1.1 seconds, including the Alembic upgrade and downgrade subprocesses and the web shutdown test, whose log line reports that the server saved the one active stay as XE-0001. Two limitations apply to this result. The YOLO test deliberately points at a nonexistent weight file and exercises the missing-weights fallback, so no inference is tested. The tests use synthetic frames and temporary databases, so passing them says nothing about detection accuracy, camera behaviour or latency on the physical lot.
+Passing these tests still does not establish detection accuracy or hardware timing. No unit test runs real YOLO inference; the detector test deliberately uses a missing weight file. MQTT tests substitute a fake client for the network, and the firmware contract test inspects source text rather than executing on a microcontroller. A useful next step would be a hardware-in-the-loop contract test that publishes malformed and valid payloads to a real ESP32 and checks the resulting LED states and timing.
 
-To reproduce the test run, a developer installs the Python dependencies listed in the project's requirements, copies the environment example to a local environment file, starts the PostgreSQL database through Docker Compose, applies database migrations with Alembic, and runs the automated test suite with the standard Python test discovery command. The application itself can then be started in reference mode for a first hardware-free check of the dashboard.
+\subsection{Detector validation and temporal leakage}
+The supplied evaluation output records 51 completed epochs from the 60-epoch schedule, with the best checkpoint saved at epoch 36. Table~\ref{tab:yolo-metrics} reports the exported metrics for the best and last checkpoints, and Figure~\ref{fig:training-curves} plots the validation metrics and box losses over training. Precision and recall reach almost 1.0 within the first few epochs; mAP@0.5 is 1.0000 by the second epoch and mAP@0.5:0.95 peaks near 0.90. This rapid saturation is a warning sign rather than an impressive result.
 
-\subsection{Object Detector Validation}
-Unlike the automated unit test above, which checks only the missing-weights fallback, the supplied trained detector was evaluated with its real weight files. The model has a single class, car. The supplied evaluation output records 51 completed epochs from a 60-epoch early-stopping schedule; the best checkpoint was saved at epoch 36 and the last checkpoint at epoch 51. Table~\ref{tab:yolo-metrics} lists the validation metrics exported for both checkpoints.
-
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Validation metrics reported by the supplied training run.}
+\caption{Validation metrics exported for the supplied training run.}
 \label{tab:yolo-metrics}
-\begin{tabularx}{\textwidth}{@{}P{5.0cm}P{4.0cm}P{4.0cm}@{}}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm}P{4.0cm}P{4.0cm}@{}}
 \toprule
 \textbf{Metric} & \textbf{Best checkpoint (epoch 36)} & \textbf{Last checkpoint (epoch 51)} \\
 \midrule
@@ -733,108 +560,89 @@ mAP at IoU 0.50 to 0.95 & 0.8971 & 0.8935 \\
 \end{tabularx}
 \end{table}
 
-The metrics are those exported by the supplied run; this report did not retrain the model. They are encouraging for the prototype: the validation prediction mosaics show boxes on the cars and no boxes on visible hands or on the background (Figure~\ref{fig:val-pred}). Because the metrics come from the run's own validation split, they describe held-out data for that run, not necessarily the demonstration camera angle and lighting. A live demonstration should therefore still be accompanied by the physical checks in the next subsection.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.68\textwidth]{validation_predictions.jpg}
-\caption{Four examples from the supplied validation prediction mosaic. The single-class detector places boxes with confidence 0.9 on cars and leaves the hands and background unboxed.}
-\label{fig:val-pred}
+\includegraphics[width=0.96\textwidth]{fig_training_curves.png}
+\caption{Training curves reconstructed from the exported epoch log of the supplied detector run. The left panel shows precision, recall and mAP; the right panel shows train and validation box regression loss. The vertical line marks the best checkpoint at epoch 36.}
+\label{fig:training-curves}
 \end{figure}
 
-\subsection{Real-Time Processing Throughput}
-To check whether the second detector can keep up with a live demonstration, the supplied best checkpoint was timed on the laptop using the processor only and four PyTorch CPU threads. The benchmark used 60 distinct 800 by 400 frames sampled from the project's image collection, with a confidence threshold of 0.5 and a 640-pixel network input; five warm-up detections were discarded. Table~\ref{tab:throughput} summarises the timing. For comparison, the same procedure with 100 distinct frames gave a mean of 0.55~ms per frame for the reference-image detector.
+To assess whether the validation split is independent, the 45 frames shown in the exported validation mosaics were matched back to the 301-frame image collection and their capture timestamps compared with the remaining training frames. Because the frames come from continuous overhead recording, each validation frame has a temporally adjacent frame in the training set: the nearest training frame is a median of 2.75~s away (mean 3.67~s, minimum 0.60~s, maximum 10.66~s), 82.2\% of validation frames have a training neighbour within 5~s and 95.6\% within 10~s. Adjacent frames show essentially the same camera pose, lighting, scene and toy-car placement, so the random split almost certainly leaks near-duplicates from training into validation. The reported mAP of 1.0 therefore measures fitting of a highly redundant capture sequence, not generalisation to an unseen session, lighting condition or vehicle set. A defensible future protocol would split by recording session or date, exclude near-duplicate frames from both sides, and report per-bay occupancy precision, recall and confusion on a fresh video with different cars and distractors. Because label files for the collection were not supplied, that evaluation cannot be reconstructed from the current artefacts alone.
 
-\begin{table}[H]
+\subsection{Reference versus YOLO behaviour on collected frames}
+Even without independent labels, the 301 unique frames allow a direct comparison between the two detectors on the same inputs. The reference comparator was run with the project reference photograph and active bay rectangles; YOLO ran with the supplied best checkpoint at confidence 0.5 on CPU. Across all 301 frames, reference mode marked an average of 3.32 of four bays occupied, while YOLO marked 2.57. Per bay, reference mode marked bays 1 to 4 occupied in 78.1, 84.7, 85.4 and 84.1\% of frames, compared with 63.8, 66.4, 66.1 and 60.8\% for YOLO. The two disagreed on the total number of occupied bays in 119 frames (39.5\%). Over 1204 bay decisions, both agreed occupied in 768 cases, both agreed free in 198, reference alone marked occupied in 232 cases (19.3\% of all bay decisions), and YOLO alone marked occupied in only 6 (0.5\%).
+
+The discrepancy is most informative on frames where YOLO returned no vehicle at all. There were 27 such frames; all 27 were inspected visually and contained only hands, keys, bottles, tubes, boxes or other non-car objects, with no toy car present. On these car-free frames, reference mode still marked 3.48 of four bays occupied on average: 16 frames were marked all four occupied, 8 frames three occupied and 3 frames two occupied. Figure~\ref{fig:detector-comparison} shows one of these frames: reference mode marks all four bays occupied because the objects and the marker/cardboard shift change enough pixels, whereas YOLO returns zero boxes and leaves all four bays free. This is direct evidence for the design choice of the second detector: pixel differencing confuses any scene change with a vehicle, while the fine-tuned model was trained with negative examples and rejects these objects. The comparison is not a measure of YOLO's recall on unseen real cars; it only demonstrates the failure mode that motivated YOLO and quantifies it on the collected negatives.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_detector_comparison.png}
+\caption{Same collected frame processed by both detectors. Left: reference-image difference marks all four bays occupied with changed-pixel scores 67--81\%. Right: YOLO finds no car boxes and marks all bays free. This frame contains only non-car objects, illustrating the distractors that reference differencing mistakes for vehicles and that the detector was designed to reject.}
+\label{fig:detector-comparison}
+\end{figure}
+
+For comparison with the negative frame in Figure~\ref{fig:detector-comparison}, Figure~\ref{fig:yolo-positive} applies the same detector and confidence to a collected frame containing four toy cars. All four bays are marked occupied with bay scores between 0.87 and 0.89, and the bounding boxes closely follow the vehicles. This confirms that the supplied checkpoint behaves as intended on positive examples from its own collection domain; it does not supply the missing held-out evaluation.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_yolo_positive.png}
+\caption{YOLO11n at confidence 0.5 on a collected four-car frame from the training-domain image set. Four boxes with confidences 0.87--0.89 correspond to four occupied bays; red overlays mark the occupied bay decisions. This illustrative frame is not part of an independent test session.}
+\label{fig:yolo-positive}
+\end{figure}
+
+\subsection{Processing throughput}
+To check whether CPU inference can sustain a live demonstration, the supplied best checkpoint was timed on the development laptop (Apple M1, 8~GB, CPU only, four PyTorch CPU threads) using 60 distinct 800 by 400 warped frames sampled from the collected set. Five warm-up inferences were discarded; each frame was run at 640-pixel input and confidence 0.5. The reference detector was timed on the same 60 frames. Table~\ref{tab:throughput} gives the results.
+
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Processor-only timing of the supplied YOLO11n detector on 60 distinct warped frames.}
+\caption{Single-run CPU timing on an Apple M1 development laptop with four PyTorch threads.}
 \label{tab:throughput}
-\begin{tabularx}{\textwidth}{@{}P{6.6cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}P{7.2cm}X@{}}
 \toprule
 \textbf{Measurement} & \textbf{Result} \\
 \midrule
-Model loading time & 0.14~s \\
-Inference time per frame, mean & 50.7~ms \\
-Inference time per frame, median & 47.0~ms \\
-Inference time per frame, 95th percentile & 67.5~ms \\
-Inference time per frame, minimum to maximum & 39.3 to 129.4~ms \\
-Throughput from the mean & 19.7 frames per second \\
-Reference-image detector, mean per frame & 0.55~ms (about 1824 frames per second) \\
+Model load time & 0.08~s \\
+YOLO inference mean & 35.1~ms per frame (28.5 frames per second) \\
+YOLO inference median & 34.7~ms per frame \\
+YOLO inference 95th percentile & 39.1~ms per frame \\
+YOLO inference minimum to maximum & 31.6 to 45.0~ms \\
+Reference detector mean / median / 95th percentile & 0.62 / 0.56 / 0.82~ms per frame (about 1609 frames per second) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The configured analysis interval is 200~ms per detection pass, or five passes per second. The measured YOLO average of 50.7~ms uses about a quarter of that interval, leaving roughly 150~ms of each pass for capture, warping, state updates and communication, so the detector fits comfortably within the software timing budget on this machine. The reference detector is far cheaper because it performs simple image arithmetic rather than a neural network. Two qualifications apply. The benchmark timed only the detector on already warped frames, without simultaneous camera capture, MJPEG encoding and web traffic, so contention could reduce the frame rate on the full application. It also used a specific laptop; the demonstration laptop should be checked with the same measurement before the presentation.
+The configured analysis interval is 200~ms (five passes per second). The measured YOLO mean of 35.1~ms consumes about 18\% of that interval, leaving roughly 165~ms per pass for warping, state updates, MQTT and contention. The reference detector is more than fifty times cheaper. These numbers show that the vision computation fits comfortably within the software cadence on this machine. They must not be read as demonstration-laptop results: the stated demo platform is a Windows laptop using DirectShow with no GPU, and the benchmark ran on macOS ARM64 on already-warped frames without simultaneous camera capture, MJPEG encoding, browser polling or a database. The benchmark was also a single run and is sensitive to thermal state and background load. A full-pipeline replay on the same laptop separately sustained about nine camera frames per second and five detections per second while serving the dashboard, but that replay used a synthetic MJPEG feed of collected frames. Measuring the demonstration laptop under the full application remains necessary.
 
-\subsection{Physical Demonstration Checks}
-The remaining results needed for a real-time demonstration are measurements from the physical setup rather than more offline accuracy figures. Table~\ref{tab:demo-checks} lists the checks to perform on the model lot with the phone camera, ESP32 board and dashboard all running. Each condition should be repeated a few times and its observed state, alert, indicator light and elapsed time noted. In particular, the time from placing or removing a car to the corresponding light-emitting diode changing, and to the dashboard row appearing, is the end-to-end latency that the presentation should quote.
+\subsection{Hardware validation gap}
+\label{sec:hardware-gap}
+The physical behaviours that remain unmeasured are those that require the phone, board, LEDs and camera mount together. A short acceptance protocol would place a car in each bay one at a time and record the time from visible placement to LED change and dashboard update; repeat with a hand and a non-car object to confirm YOLO does not trigger; check full-lot LED/alert state and the slow-blink fault pattern by disconnecting the laptop, broker and board power separately; cover each marker for more than two seconds and verify the marker alert and timer pause; force camera loss below and above 30~s to confirm pause/resume and timeout; and kill the laptop process without a clean shutdown to observe recovery after the heartbeat staleness window. Each test should be repeated at $45^{\circ}$, $60^{\circ}$ and $90^{\circ}$ camera elevations and at several lateral positions, with placement accuracy, missed detections and latency reported as ranges. None of these measurements is available in the current evaluation, so the two-second change-to-indicator target has not been verified on hardware.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Physical demonstration checks and the measurements to record.}
-\label{tab:demo-checks}
-\begin{tabularx}{\textwidth}{@{}P{3.4cm}X@{}}
-\toprule
-\textbf{Scenario} & \textbf{Expected behaviour and result to record} \\
-\midrule
-Empty lot & Capture the reference or start the detector; all four bays read free, the payload is 1111 and all four lights are on. Record readiness and initial frame rate. \\
-Single car in each bay & Only that bay changes after the one-second debounce; its light turns off and its payload character becomes 0. Record correctness and delay. \\
-All four bays occupied & Payload is 0000, all lights are off and the lot-full alert appears. Record alert visibility. \\
-Adjacent straddling & The pair is marked as straddling with the warning overlay and alert. Record whether the alert clears when the car is removed. \\
-Non-car distractor & Place a hand or cardboard in a bay: YOLO mode should keep it free, while reference mode treats the pixel change as occupancy. Record both outcomes as evidence for choosing YOLO. \\
-Camera loss and return & Disconnect under 30~s: the stay pauses and resumes with the outage excluded. Exceed 30~s: the stay ends with the timeout reason and a fresh stay opens if the car remains. Record end reason and timer. \\
-Markers missing & Cover a marker for more than 0.6~s: the alert appears and confirmed states are held; restoring it clears the alert. Record marker count and state stability. \\
-Shutdown and MQTT contract & Clean shutdown ends active stays with the shutdown reason; crash recovery uses the last heartbeat. Check retained slot payload after laptop disconnect, board online/offline status and rejection of a malformed payload. Record end reason and observed messages. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Bring-Up and Calibration Tools}
-Several small standalone tools support building the prototype step by step before the full server is needed. Table~\ref{tab:tools} lists their purposes in plain terms. They are not part of the running system, but they make wiring checks, marker printing, warp calibration, MQTT testing and training-frame collection repeatable.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Helper tools used during bring-up and calibration.}
-\label{tab:tools}
-\begin{tabularx}{\textwidth}{@{}P{4.8cm}X@{}}
-\toprule
-\textbf{Tool} & \textbf{Purpose} \\
-\midrule
-LED wiring check program & Runs the four-light sequence on GPIO 16, 17, 18 and 8 before networking is added. \\
-MQTT test utility & Publishes a retained pattern such as 1010 and prints messages on the slot and status topics. \\
-Camera scanner & Tests camera indices 0 to 5 through DirectShow or previews a chosen source. \\
-Marker generator & Regenerates the four marker cards and the printable A4 sheet. \\
-Warp calibration tool & Previews the perspective warp, lets the user drag four bay rectangles, saves them and captures the reference frame. \\
-Detection and MQTT tester & Runs detection and MQTT without the web server, with keyboard controls to adjust the threshold live. \\
-Weight downloader & Downloads the standard YOLO11n weight file for initial experiments. \\
-Training frame collector & Saves warped 800 by 400 frames when the space bar is pressed for later labelling. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\subsection{Replay integration check}
+As a partial system-level check that does not substitute for hardware, the actual pipeline was run against a local MJPEG stream that placed three collected corrected views (empty, two cars, four cars) into a synthetic 1000 by 600 raw-camera layout with the four ArUco markers drawn around them. The real detector, debounce, state manager, SQLite fallback and MQTT publishing stack ran in one process and served the Flask dashboard through headless Chrome. The dashboard showed 9.2--9.3 camera frames per second, 5.0 detections per second, four detected markers, live bounding boxes, an active lot-full alert and completed plus active stay rows with sequential identifiers. This confirms that the threads, video encoding, dashboard polling, MQTT publish path and database writes cooperate under load on the development laptop, while isolating the test from physical camera and board effects.
 
 \newpage
 \section{Discussion and Limitations}
-The prototype demonstrates a complete path from camera sensing through wireless communication and embedded indication to storage and visualisation, and its automated tests pass. Trained weight files and an empty-lot reference photograph are now part of the project assets. The remaining limitations therefore concern deployment conditions, operating assumptions and the absence of live measurements on the physical prototype.
+\label{sec:discussion}
+The prototype demonstrates a coherent end-to-end path from a single camera to occupancy inference, stable state, MQTT distribution, embedded LED indication, persistent stay history and a browser dashboard. Presence heartbeats, last wills, stale detection, marker-loss timer handling, monotonic stay codes, heartbeat-based recovery and write protection address concrete reliability and security gaps. The evaluation also shows that the design is not yet a validated product. The most important limitations are:
 
 \begin{itemize}
-\item \textbf{Reference mode detects change rather than cars.} Because reference mode works on pixel differences from one empty-lot photograph, lighting shifts, camera movement, shadows or non-car objects inside a bay can produce false occupancy. The fine-tuned YOLO detector is the primary mode; reference mode remains a simple fallback that needs only an empty-lot photograph.
-\item \textbf{Public broker and external assets.} The HiveMQ broker is unauthenticated, and the topic prefix is stored in both the configuration and the firmware. Anyone who knows the prefix can publish retained slot states or alerts that would be accepted by the board and displayed by the dashboard. The page also loads the MQTT client library from a public content delivery network and fonts from Google Fonts, so an offline demonstration loses live updates and its intended typography.
-\item \textbf{Four bays are fixed throughout the design.} The bay rectangle update validates exactly four rectangles, the database check constraint stops at slot 4, the MQTT payload is four characters, the firmware declares four indicator pins, the dashboard loops over four bays and the summary counts slots 1 to 4. Supporting a different number of bays would require coordinated changes across all of these parts.
-\item \textbf{Stay codes can repeat after deletion.} The next stay sequence number is derived from the highest session record identifier plus one. After completed sessions are deleted, later stays can reuse an identifier that already appeared in a previous export.
-\item \textbf{Single-writer assumption.} Startup recovery closes any session rows left open, so running a second process such as a helper tool while the server is active would close the server's sessions as crash recovery. The system assumes that one server process owns the database.
-\item \textbf{Status polling cost.} Every status request serialises 100 sessions and computes a summary over a 5000-row window, and each open dashboard tab issues that request every 1.5 seconds. The summary counters also stop increasing once more than 5000 sessions exist.
-\item \textbf{Approximate alert semantics.} The stop-immediately camera-loss policy records the camera-lost timeout as the end reason rather than a separate immediate-loss reason. The markers-missing alert requires 0.6 seconds of continuous loss and is silent for shorter occlusions. The lot-full check treats all confirmed bays as occupied, which would also fire for a zero-bay configuration.
-\item \textbf{No access control.} The write endpoints that change thresholds, replace bay geometry, capture the reference frame and delete history have no authentication, and the server listens on all network interfaces by default.
+\item \textbf{Detector validation is not independent.} The 45 validation frames are temporally adjacent to training frames (median 2.75~s), so the mAP@0.5 of 1.000 is not credible as generalisation evidence. Labels for the 301-frame collection were not supplied, so a fresh-session or per-bay confusion evaluation could not be performed. The negative-frame comparison with reference mode is strong evidence for rejecting distractor objects, but not a measurement of recall on new vehicles, lighting or camera positions.
+\item \textbf{The primary detector is still dataset-bound.} YOLO was trained on toy cars in one fixed tabletop environment with the same camera and lighting. A real deployment would need data from the target installation, harder negatives (shadows, partial occlusion, rain, glare, motorbikes or vans if applicable), a session-based split, and per-bay occupancy metrics rather than box mAP alone.
+\item \textbf{Geometry assumes a plane.} The homography corrects the ground plane but not vehicle height, so at $45^{\circ}$ a tall roof can project into a neighbouring bay. Reasons for including straddling logic are therefore architectural, not cosmetic. The synthetic pose test shows accurate planar recovery but does not cover real lens distortion, motion blur or physical mount wobble. Warping is recomputed per frame without temporal smoothing or sanity checks, so one bad marker detection can disturb the view; marker loss is handled, but a wrong-but-valid marker pose is not.
+\item \textbf{Thresholds are heuristic.} The YOLO overlap thresholds, reference thresholds and straddling thresholds were chosen by inspection. No ablation table or cross-validated tuning study is presented. The one-second debounce resets on a single missed detection and has no majority-vote window; the two-second marker-loss grace and 30-second timeout likewise lack sensitivity analysis.
+\item \textbf{Physical validation is absent.} No camera-to-LED latency, ESP32 processing time, LED current, mount vibration, Wi-Fi range test or hardware fault-injection result was collected. The two-second indicator target remains a design target. The fault blink improves the all-off ambiguity when the board is powered and connected to the network stack, but a powered-off board is still inert and cannot signal its own loss.
+\item \textbf{MQTT security is limited.} The public HiveMQ broker is unauthenticated and unencrypted on port 1883; topic-prefix obscurity is not a security boundary. Write endpoints are loopback-only by default and can require a token, but read endpoints and the MJPEG stream remain open on the configured interface, and the dashboard does not attach a token automatically. A production system needs an authenticated TLS broker, per-device ACLs and a deliberate identity design for users.
+\item \textbf{The design is fixed at four bays and one server.} Bay rectangles, payload length, database slot constraints, firmware pin arrays and dashboard loops all assume four bays. Scaling to a larger lot would require variable-length payloads or separate topics per bay-group, a different marker scheme or fixed installed camera, and a more scalable state/broker design. Startup recovery uses a heartbeat lease instead of true distributed lock or leader election, so a restart within the 15-second staleness window can miss a fresh orphan, and a single laptop remains a single point of failure for detection, storage and web serving.
+\item \textbf{Polling and summary limits.} Each dashboard polls the full status every 1.5~s and summary counts scan at most 5000 sessions; many simultaneous viewers or long histories would require pagination, cached summaries or incremental updates. In the software replay through SQLite fallback, data was local and not synchronised to Neon; schema migrations were tested only on SQLite, and the PostgreSQL/Neon path was not exercised against a live hosted database in this evaluation.
 \end{itemize}
 
 \newpage
 \section{Conclusion}
-Smart Parking Vision is a four-bay Internet of Things parking monitor built around a single camera, a central laptop application and a small microcontroller indicator node. Printed fiducial markers and perspective correction make the bay geometry independent of small camera movements. Two interchangeable detectors, reference-image differencing and a lightweight YOLO11n model, feed a common state layer that debounces readings, raises four kinds of operational alerts and manages parking stays through camera outages, clean shutdowns and crash recovery. Confirmed states are delivered over MQTT to an ESP32-S3-N16R8 that validates every payload before driving four indicator lights, and to a Vietnamese browser dashboard that combines live video with broker updates. Sessions and events are stored in PostgreSQL through a migrated schema with a SQLite fallback.
+\label{sec:conclusion}
+Smart Parking Vision is a four-bay IoT parking monitor using a phone camera, a CPU-only laptop, an ESP32-S3 indicator node, an MQTT broker, a PostgreSQL/Neon store and a browser dashboard. Printed ArUco markers and a per-frame homography rectify the lot to a fixed top-down view; two interchangeable detectors estimate bay occupancy by empty-lot pixel differencing or a fine-tuned YOLO11n model. The state layer debounces readings, raises alerts and manages stays across camera outages, marker loss, shutdown and crash recovery. Presence heartbeats and last wills expose node failures, marker loss pauses timers, stay codes are monotonic and write endpoints are protected by default.
 
-Offline, the fine-tuned single-class detector reports precision 0.9993, recall 1.0000 and mAP@0.5 of 1.0000 at its best validation epoch, and in a processor-only benchmark on an Apple M1 laptop processed a warped frame at 640-pixel network input in 50.7~ms on average, about 19.7 frames per second, roughly four times the configured five analyses per second. These figures show that the detector fits well inside the software's real-time budget on that machine; they do not replace live measurements on the demonstration setup. The remaining validation is physical: run the empty, single-car, full, straddling, distractor, camera-loss, marker-loss and restart scenarios on the actual lot, check the four LEDs and retained MQTT topics, and record change-to-indicator latency for the presentation.
+The evaluation supports three conclusions. First, the reference detector is unsuitable as the primary method: on 27 visually car-free frames it marked 3.48 of four bays occupied on average, whereas YOLO marked none, showing why non-car negatives matter. Second, the reported validation accuracy is not credible as generalisation: the 45 validation frames lie temporally adjacent to training frames (median gap 2.75~s), so the 1.000 mAP@0.5 reflects near-duplicate leakage; a fair claim needs a session-split labelled test set and per-bay occupancy results. Third, software timing is adequate: 35.1~ms mean CPU inference on an Apple M1 against a 200~ms analysis interval, and 32 automated tests pass, though the Windows demonstration laptop and physical camera/ESP32/LED path remain unmeasured. Remaining work is bounded: collect a labelled independent test session, measure hardware latency and LED behaviour at several camera angles, and move from the public broker to an authenticated TLS deployment.
 
 \clearpage
 \printbibliography[heading=bibintoc,title={References}]

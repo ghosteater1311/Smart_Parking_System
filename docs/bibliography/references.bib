@@ -1,6 +1,5 @@
-% Master BibLaTeX database for the PDFs in papers/, including Related Work/.
-% Cite the published record when available and keep arXiv identifiers as eprints.
-% A 10.48550/arXiv DOI identifies an arXiv preprint.
+% Master BibLaTeX database for the Smart Parking Vision report.
+% Prefer published records and official documentation; dates are accessed dates where shown.
 
 @article{garrido2014aruco,
   author  = {Garrido-Jurado, Sergio and Mu{\~n}oz-Salinas, Rafael and Madrid-Cuevas, Francisco J. and Mar{\'i}n-Jim{\'e}nez, Manuel J.},
@@ -8,13 +7,18 @@
   journal = {Pattern Recognition},
   volume  = {47},
   number  = {6},
-  year    = {2014}
+  pages   = {2280--2292},
+  year    = {2014},
+  doi     = {10.1016/j.patcog.2014.01.005}
 }
 
 @article{bradski2000opencv,
   author  = {Bradski, Gary},
   title   = {The {OpenCV} Library},
   journal = {Dr. Dobb's Journal of Software Tools},
+  volume  = {25},
+  number  = {11},
+  pages   = {120--125},
   year    = {2000}
 }
 
@@ -22,14 +26,17 @@
   author    = {Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
   title     = {You Only Look Once: Unified, Real-Time Object Detection},
   booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
-  year      = {2016}
+  pages     = {779--788},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.91}
 }
 
 @misc{ultralytics_yolo11,
   author = {{Ultralytics}},
   title  = {{YOLO11} Documentation},
   year   = {2024},
-  url    = {https://docs.ultralytics.com/models/yolo11/}
+  url    = {https://docs.ultralytics.com/models/yolo11/},
+  urldate = {2026-12-20}
 }
 
 @misc{oasis2014mqtt,
@@ -37,29 +44,76 @@
   title        = {{MQTT} Version 3.1.1},
   year         = {2014},
   howpublished = {OASIS Standard},
-  url          = {http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html}
+  url          = {https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html},
+  urldate      = {2026-12-20}
+}
+
+@misc{paho_mqtt,
+  author  = {{Eclipse Foundation}},
+  title   = {Eclipse {Paho} {MQTT} {Python} Client Documentation},
+  url     = {https://eclipse.dev/paho/files/paho.mqtt.python/html/index.html},
+  urldate = {2026-12-20}
+}
+
+@misc{hivemq_public,
+  author  = {{HiveMQ}},
+  title   = {{HiveMQ} Public {MQTT} Broker},
+  url     = {https://www.hivemq.com/mqtt/public-mqtt-broker/},
+  urldate = {2026-12-20}
+}
+
+@misc{espressif_esp32s3,
+  author  = {{Espressif Systems}},
+  title   = {{ESP32-S3} Series},
+  url     = {https://www.espressif.com/en/products/socs/esp32-s3},
+  urldate = {2026-12-20}
 }
 
 @misc{sqlalchemy20,
   author  = {Bayer, Michael},
   title   = {{SQLAlchemy} 2.0 Documentation},
   url     = {https://docs.sqlalchemy.org/en/20/},
-  urldate = {2026-12-20},
-  note    = {Online documentation}
+  urldate = {2026-12-20}
 }
 
 @misc{alembic_docs,
   author  = {Bayer, Michael},
   title   = {{Alembic} Documentation},
   url     = {https://alembic.sqlalchemy.org/},
-  urldate = {2026-12-20},
-  note    = {Online documentation}
+  urldate = {2026-12-20}
 }
 
 @misc{flask_docs,
   author  = {Ronacher, Armin},
   title   = {{Flask} Documentation},
   url     = {https://flask.palletsprojects.com/},
-  urldate = {2026-12-20},
-  note    = {Online documentation}
+  urldate = {2026-12-20}
+}
+
+@misc{postgresql_docs,
+  author  = {{PostgreSQL Global Development Group}},
+  title   = {{PostgreSQL} Documentation},
+  url     = {https://www.postgresql.org/docs/},
+  urldate = {2026-12-20}
+}
+
+@article{diazogas2020survey,
+  author  = {Diaz Og{\'a}s, Mathias Gabriel and Fabregat, Ramon and Aciar, Silvana},
+  title   = {Survey of Smart Parking Systems},
+  journal = {Applied Sciences},
+  volume  = {10},
+  number  = {11},
+  pages   = {3872},
+  year    = {2020},
+  doi     = {10.3390/app10113872}
+}
+
+@article{ditta2025anpr,
+  author  = {Ditta, Allah and Ahmed, Muhammad Maroof and Mazhar, Tehseen and Shahzad, Tariq and Alahmed, Yazan and Hamam, Habib},
+  title   = {Number plate recognition smart parking management system using {IoT}},
+  journal = {Measurement: Sensors},
+  volume  = {37},
+  pages   = {101409},
+  year    = {2025},
+  doi     = {10.1016/j.measen.2024.101409}
 }
