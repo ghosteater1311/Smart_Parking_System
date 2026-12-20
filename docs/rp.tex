@@ -743,7 +743,7 @@ The metrics are those exported by the supplied run; this report did not retrain 
 \end{figure}
 
 \subsection{Real-Time Processing Throughput}
-To check whether the second detector can keep up with a live demonstration, the supplied best checkpoint was timed on the laptop used to prepare this report: an Apple M1 MacBook Air with 8~GB of memory, using the processor only and four PyTorch CPU threads. The benchmark used 60 distinct 800 by 400 frames sampled from the project's image collection, with a confidence threshold of 0.5 and a 640-pixel network input; five warm-up detections were discarded. Table~\ref{tab:throughput} summarises the timing. For comparison, the same procedure with 100 distinct frames gave a mean of 0.55~ms per frame for the reference-image detector.
+To check whether the second detector can keep up with a live demonstration, the supplied best checkpoint was timed on the laptop using the processor only and four PyTorch CPU threads. The benchmark used 60 distinct 800 by 400 frames sampled from the project's image collection, with a confidence threshold of 0.5 and a 640-pixel network input; five warm-up detections were discarded. Table~\ref{tab:throughput} summarises the timing. For comparison, the same procedure with 100 distinct frames gave a mean of 0.55~ms per frame for the reference-image detector.
 
 \begin{table}[H]
 \centering
