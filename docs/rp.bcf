@@ -2373,6 +2373,13 @@
     <bcf:datasource type="file" datatype="bibtex" glob="false">../docs/bibliography/references.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
+    <bcf:citekey order="1" intorder="1">garrido2014aruco</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">redmon2016yolo</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">ultralytics_yolo11</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">oasis2014mqtt</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">sqlalchemy20</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">alembic_docs</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">flask_docs</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="ynt">
