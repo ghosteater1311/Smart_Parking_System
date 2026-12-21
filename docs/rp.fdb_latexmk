@@ -1,14 +1,14 @@
 # Fdb version 4
-["biber rp"] 1797769505.79103 "rp.bcf" "rp.bbl" "rp" 1797769511.5968 0
+["biber rp"] 1797769505.79103 "rp.bcf" "rp.bbl" "rp" 1797823133.2491 0
   "../docs/bibliography/references.bib" 1797763350.72465 4425 8bec4c2ad7d41be8ae44d0d2eccfab57 ""
-  "rp.bcf" 1797769511.48249 109320 f9b2e880cdd9a17fa088279402225bc0 "pdflatex"
+  "rp.bcf" 1797823133.12999 109320 f9b2e880cdd9a17fa088279402225bc0 "pdflatex"
   (generated)
   "rp.bbl"
   "rp.blg"
   (rewritten before read)
-["pdflatex"] 1797769509.59758 "/Users/ghosteater1311/Desktop/HUST/GHWorkspace/Smart_Parking_System/docs/rp.tex" "rp.pdf" "rp" 1797769511.59708 0
+["pdflatex"] 1797823130.83838 "/Users/ghosteater1311/Desktop/HUST/GHWorkspace/Smart_Parking_System/docs/rp.tex" "rp.pdf" "rp" 1797823133.24939 0
   "../docs/fig/soict.jpg" 1797654044.9288 34201 c50be0e2432b59bc3eb7db829165bcce ""
-  "/Users/ghosteater1311/Desktop/HUST/GHWorkspace/Smart_Parking_System/docs/rp.tex" 1797769503.29762 71966 f56192c463f658951ba8f5844e321f6d ""
+  "/Users/ghosteater1311/Desktop/HUST/GHWorkspace/Smart_Parking_System/docs/rp.tex" 1797823130.6089 71966 92d4db0bbfc936e5cea9b8594f7c9180 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm" 1136768653 1536 74b7293ec3713bb7fdca8dd1bd1f469c ""
@@ -231,12 +231,12 @@
   "fig_markers.png" 1797756759.90131 160764 7aa88ec9f2059d9aa5cbff09d23d3ded ""
   "fig_training_curves.png" 1797755814.28779 48583 d3964ac88ecc9f5214591622f2617c49 ""
   "fig_yolo_positive.png" 1797756388.09143 1153569 953f9667d12beb72d4f2a6f496acc645 ""
-  "rp.aux" 1797769511.47797 19128 aa3c2e3358b6077980aa245a20746422 "pdflatex"
+  "rp.aux" 1797823133.12531 19128 aa3c2e3358b6077980aa245a20746422 "pdflatex"
   "rp.bbl" 1797769507.5008 20234 8044e62eb173486f2487627584075b91 "biber rp"
-  "rp.out" 1797769511.47978 7165 d36a6f125f6667ffa7884edbc9730d6c "pdflatex"
-  "rp.run.xml" 1797769511.48344 2312 820b468252ddaecba5ac2a8bdf057bed "pdflatex"
-  "rp.tex" 1797769503.29762 71966 f56192c463f658951ba8f5844e321f6d ""
-  "rp.toc" 1797769511.48353 3331 97ab1a3641888a13535041e6a3537e29 "pdflatex"
+  "rp.out" 1797823133.12717 7165 d36a6f125f6667ffa7884edbc9730d6c "pdflatex"
+  "rp.run.xml" 1797823133.1307 2312 820b468252ddaecba5ac2a8bdf057bed "pdflatex"
+  "rp.tex" 1797823130.6089 71966 92d4db0bbfc936e5cea9b8594f7c9180 ""
+  "rp.toc" 1797823133.13078 3331 97ab1a3641888a13535041e6a3537e29 "pdflatex"
   (generated)
   "rp.aux"
   "rp.bcf"
